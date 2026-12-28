@@ -56,6 +56,23 @@ input,textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px
 .fq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.fq div{background:var(--hi);border-radius:8px;padding:6px 10px}
 .fq small{display:block;font-size:12px}.fq b{font:700 24px/1.2 'Barlow Condensed',sans-serif;color:var(--blue)}.fq .fis b{color:var(--ink);opacity:.7}
 .apt button{width:100%}.lg{border-left-width:3px;padding:10px 12px}.lg small{opacity:.75}.le{border-bottom:1px solid var(--line);padding:4px 0 14px}
+.say{margin:6px 0;padding:8px 10px;background:var(--hi);border-radius:8px;font-weight:600}.say small{display:block;font-weight:400;font-size:12px}.say.er{background:none;border:1px solid var(--line);margin-left:20px;font-weight:400}textarea{width:100%}
+.apt{background:var(--hi)}.fq div{background:var(--paper)}.apt a{display:inline-block;margin-top:4px}
+.rwy{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rwy small{width:100%;font-size:12px}
+.apt .rwy button{width:auto;flex:1;max-width:140px;font:700 32px/1 'Barlow Condensed',sans-serif;padding:12px;border:2px solid var(--ink);background:var(--paper)}
+.apt .rwy button.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.tab:nth-of-type(2)>.card{background:none;border:0;padding:0}
+details.apt{background:var(--paper);border:0;border-radius:12px;padding:0 12px;margin:0}details.apt[open]{padding-bottom:12px}
+.apt summary{display:flex;justify-content:space-between;align-items:center;gap:10px;list-style:none;padding:12px 0;font:400 16px Barlow,sans-serif}.apt summary::-webkit-details-marker{display:none}
+.apt summary>b{font:700 24px 'Barlow Condensed',sans-serif;color:var(--blue);text-align:right;white-space:nowrap}
+.apt .sub{display:block;font-size:13px;opacity:.75}.apt p.sub{opacity:1}.apt p strong{display:inline;font-size:18px}
+.lg{border-left:3px solid var(--line);margin-left:20px;padding:8px 14px}
+.lg .kpi{margin:0;gap:10px}.lg .kpi .badge,.lg .kpi .badge.t{background:none;color:var(--ink);padding:0;font-size:24px}
+.lg .pt{border:0;background:none;padding:4px 0;font-size:16px}
+.apt .pi{display:block;font:700 20px/1.3 'Barlow Condensed',sans-serif}.apt .pi.sel{color:var(--blue)}
+.lg .pt{display:block;width:65%;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0;font:700 18px/1.25 'Barlow Condensed',sans-serif}
+.lg .pt small{display:block;background:none;border:0;padding:0;margin:0;font:400 12px Barlow,sans-serif;opacity:.7}
 </style></head><body><main>
 <header><h1>UL-Flugplaner</h1><div id="clock"></div></header>
 <div id="app"></div>
@@ -74,7 +91,7 @@ const BASE=[{n:'Fehmarn-Neujellingsdorf Airfield (DE-0359)',c:'54.4553, 11.1150'
 {n:'Braunschweig-Wolfsburg (EDVE)',c:'52.3192, 10.5561',fq:'120.055',tel:'0531 3544030',fis:'132.650',rw:'08/26',info:'Tower 120.055, ATIS 134.455, Asphalt 2300 m, Höhe 295 ft. Kontrollzone mit Pflichtmeldepunkten, UL nur PPR.'}];
 let IMP=[];try{IMP=JSON.parse(localStorage.getItem('ulimp'))||[]}catch(e){}
 const icao=a=>(a.n.match(/\(([A-Z0-9]{4})\)/i)||[])[1]?.toUpperCase(),nk=a=>a.n.toLowerCase().replace(/\(.*?\)|flugplatz|flughafen|airfield|airport/g,'').replace(/[^a-z0-9äöüß]/g,'');
-const all=()=>{const L=[],M=new Map();for(const a of [...IMP,...BASE,...Object.values(S.db)]){const K=[icao(a)&&'i'+icao(a),'n'+nk(a),a.c&&'c'+a.c].filter(Boolean),v=Object.fromEntries(Object.entries(a).filter(e=>e[1]));let x=K.map(k=>M.get(k)).find(Boolean);
+const all=()=>{const L=[],M=new Map();for(const a of [...IMP,...BASE,...Object.values(S.db).map(({n,c,fq,fis,rw,tel})=>({n,c,fq,fis,rw,tel}))]){const K=[icao(a)&&'i'+icao(a),'n'+nk(a),a.c&&'c'+a.c].filter(Boolean),v=Object.fromEntries(Object.entries(a).filter(e=>e[1]));let x=K.map(k=>M.get(k)).find(Boolean);
 if(!x){x={fis:'',tel:'',...v};L.push(x)}else Object.assign(x,v,{n:icao(a)?a.n:x.n});K.forEach(k=>M.set(k,x))}return L};
 function suggest(i,q){const w=q.toUpperCase().split(/\s+/).filter(Boolean);$('#s'+i).innerHTML=w.length?all().filter(a=>w.every(x=>a.n.toUpperCase().includes(x))).slice(0,5).map(a=>`<button data-pick="${i}" data-n="${esc(a.n)}">${esc(a.n)}</button>`).join(''):''}
 async function load(files){const msg=$('#msg')||{};try{const T={};for(const file of files){const d=await new Promise((ok,no)=>Papa.parse(file,{header:true,skipEmptyLines:true,complete:r=>ok(r.data),error:no})),x=d[0]||{};T['latitude_deg'in x?'a':'le_ident'in x?'r':'f']=d}
@@ -89,7 +106,7 @@ const f=([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(S.v[k])}"></label
 const card=(t,b)=>`<div class="card"><h2>${t}</h2>${b}</div>`;
 const grid=a=>'<div class="g">'+a.map(f).join('')+'</div>';
 function renderLog(){const L=S.log??=[];let s=null,min=0,n=0;const q=t=>t.split(':')[0]*60+ +t.split(':')[1];
-for(const x of L){if(x.x)continue;if(x.k!='S')n++;if(x.k=='S')s=x;else if(x.k=='L'&&s&&x.t&&s.t){min+=(q(x.t)-q(s.t)+1440)%1440;s=null}}
+for(const x of L){if(x.x)continue;if(x.k!='S')n++;if(x.k=='S')s=x;else if(x.k=='L'&&s&&s.d==x.d&&x.t&&s.t){min+=(q(x.t)-q(s.t)+1440)%1440;s=null}}
 $('#log').innerHTML=card('Flugnachbereitung',(L.length?L.map((x,i)=>`<div class="le"><p style="${x.x?'text-decoration:line-through;opacity:.6':''}"><b>${esc(x.n)}</b> · ${x.t} · ${esc(x.d)}${x.x?' · gelöscht':''}</p><input type="time" data-lt="${i}" value="${x.t}" aria-label="Uhrzeit"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${[['S','Start'],['T','Touch & Go'],['L','Landung']].map(([k,l])=>`<button style="flex:1${x.k==k?';background:var(--ink);color:var(--paper)':''}" data-kind="${i},${k}">${l}</button>`).join('')}${x.x?`<button data-undo="${i}">Zurückholen</button>`:''}<button data-rm="${i}" ${x.x?`data-at="${x.x}"`:''}>${x.x?'Endgültig löschen':'Löschen'}</button></div></div>`).join(''):'<p>Noch nichts notiert. Tippe im Tab „Flug“ auf „⏱ Zeit notieren“.</p>')+`<div class="out">Landungen (inkl. Touch &amp; Go): ${n}\nFlugzeit: ${Math.floor(min/60)}:${String(min%60).padStart(2,'0')} h</div>`);countdown();if($('#plan'))calc()}
 let cdTimer=null;function countdown(){const els=document.querySelectorAll('[data-at]');let active=false;els.forEach(b=>{const s=Math.ceil((5000-(Date.now()-b.dataset.at))/1000),t='Endgültig löschen'+(s>0?' ('+s+')':'');if(b.textContent!=t)b.textContent=t;b.disabled=s>0;b.style.opacity=s>0?.5:1;if(s>0)active=true});if(active&&!cdTimer)cdTimer=setInterval(countdown,250);else if(!active&&cdTimer){clearInterval(cdTimer);cdTimer=null}}
 const on=k=>k!='alt'||!!(S.on?.alt||S.a?.n),P=i=>i=='A'?(S.a??={}):S.r[i];
@@ -102,28 +119,46 @@ const F=()=>S.unit=='kt'?1.852:1,U=()=>S.unit=='kt'?'kt':'km/h',PK=['reg','tas',
 if(!S.planes){S.planes=[Object.fromEntries(PK.map(k=>[k,S.v[k]||'']))];S.pi=0;S.unit='kmh';for(const p of S.r)if(p.w&&/^\d+\s*\/\s*\d+$/.test(p.w)){const[d,s]=p.w.split('/');p.w=d.trim()+'/'+Math.round(s*1.852)}save()}
 function unit(u){if(u==S.unit)return;const f=u=='kt'?1/1.852:1.852,c=v=>v?String(Math.round(parseFloat(String(v).replace(',','.'))*f)):v;
 S.unit=u;S.v.tas=c(S.v.tas);S.v.ws=c(S.v.ws);for(const a of S.planes)a.tas=c(a.tas);for(const p of S.r){const m=String(p.w||'').match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);if(m)p.w=m[1]+'/'+c(m[2])}save();build()}
-const settings=()=>card('Einheiten','<label>Geschwindigkeit (Wind, TAS, GS)<select data-unit="1" style="width:100%;font-size:17px;padding:6px">'+[['kmh','km/h'],['kt','kt']].map(([v,l])=>`<option value="${v}" ${S.unit==v?'selected':''}>${l}</option>`).join('')+'</select></label>')
+const settings=()=>card('Sprache / Language','<select data-lang="1" aria-label="Sprache / Language" style="width:100%;font-size:17px;padding:6px">'+[['de','Deutsch'],['en','English']].map(([v,l])=>`<option value="${v}" ${(S.lang||'de')==v?'selected':''}>${l}</option>`).join('')+'</select>')+card('Einheiten','<label>Geschwindigkeit (Wind, TAS, GS)<select data-unit="1" style="width:100%;font-size:17px;padding:6px">'+[['kmh','km/h'],['kt','kt']].map(([v,l])=>`<option value="${v}" ${S.unit==v?'selected':''}>${l}</option>`).join('')+'</select></label>')
 +card('Meine Flugzeuge',S.planes.map((a,i)=>'<div class="g">'+[['reg','Kennzeichen'],['tas','TAS '+U()],['ff','Verbrauch l/h'],['dev','Deviation °'],['me','Leergewicht kg'],['mtom','MTOW kg']].map(([k,l])=>`<label>${l}<input data-pl="${i}.${k}" value="${esc(a[k])}"></label>`).join('')+'</div>'+(S.planes.length>1?`<p><button data-pdel="${i}">Flugzeug löschen</button></p>`:'')).join('<hr>')+'<p><button data-padd="1">+ Flugzeug hinzufügen</button></p>');
 const backup=()=>card('Datensicherung','<p>Flugzeuge, Plätze, Route und Log als Datei sichern.</p><button data-exp="1" style="width:100%">Sicherung speichern</button><label style="margin-top:10px">Sicherung laden<input type="file" data-imp="1" accept=".json,application/json"></label>');
 document.addEventListener('click',e=>{if(!e.target.closest('[data-exp]'))return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='ulplan-sicherung-'+new Date().toLocaleDateString('sv-SE')+'.json';a.click()});
 document.addEventListener('change',async e=>{if(!e.target.dataset.imp||!e.target.files[0])return;try{const o=JSON.parse(await e.target.files[0].text());if(!o.v||!Array.isArray(o.r)||!o.db)throw 0;if(confirm('Aktuelle Daten durch die Sicherung ersetzen?')){localStorage.setItem('ulplan',JSON.stringify(o));location.reload()}}catch(x){alert('Das ist keine gültige Sicherung.')}});
 const pw=s=>{s=String(s||'').toUpperCase();const m=s.match(/\b(\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/)||s.match(/^\s*(\d{1,3})\s*\/\s*(\d+)\s*$/);return m&&[+m[1],m[2]*(m[3]=='MPS'?3.6:m[3]=='KT'?1.852:F())]};
 let DEP=[];
+let ETA=[];
+function funk(){const box=$('#funk');if(!box)return;
+const AB={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-Ray',Y:'Yankee',Z:'Zulu'};
+const reg=String(S.v.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),sp=s=>[...s].map(c=>AB[c]||c).join(' '),me=reg.length>3?sp(reg):'D-M___',ku=reg.length>3?sp(reg[0]+reg.slice(-2)):'D-__';
+const nm=p=>String(p.n||'___').replace(/\(.*?\)|Flugplatz|Flughafen|Airfield|Airport/g,'').trim(),alt=S.v.alt?esc(S.v.alt)+' Fuß':'___ Fuß';
+const du=t=>`<p class="say"><small>Du</small>${t}</p>`,er=t=>`<p class="say er"><small>Antwort (Beispiel)</small>${t}</p>`,sec=(t,b)=>`<details><summary>${t}</summary>${b}</details>`;
+const dir=(a,b)=>{const x=pos(a),y=pos(b);if(!x||!y)return'___';const d=y[1]-x[1],w=Math.atan2(Math.sin(d)*Math.cos(y[0]),Math.cos(x[0])*Math.sin(y[0])-Math.sin(x[0])*Math.cos(y[0])*Math.cos(d))/R;return['nördlich','nordöstlich','östlich','südöstlich','südlich','südwestlich','westlich','nordwestlich'][Math.round((w+360)/45)%8]};
+let o='';S.r.forEach((p,i)=>{if(!i)return;const q=S.r[i-1],n=esc(nm(p)),v=p.viaFrom==q.c&&p.via||[],from=v.length?v[v.length-1].join(', '):q.c,at=ETA[i]?new Date(ETA[i]-3e5).toTimeString().slice(0,5):'';
+const turm=/Kontrollzone/.test(p.info||''),st=n+(turm?' Turm':' Info'),rw=p.rwa||'__';
+if(q.n)o+=sec('Abflug '+esc(nm(q)),turm&&i<0?'':du(`${esc(nm(q))} Info, ${me}`)+er(`${me}, ${esc(nm(q))} Info`)+du(`${me}, Ultraleicht, am ___, VFR nach ${n}, erbitte Rollinformationen`)+du(`${ku}, abflugbereit Piste ${q.rwa||'__'}`)+du(`${ku}, verlasse die Frequenz`));
+o+=sec(`Ankunft ${n}${at?' · Funken um '+at:''}`,(turm?'<p><b>⚠️ Kontrollzone: Erst nach Freigabe einfliegen. Pflichtmeldepunkte laut Anflugkarte.</b></p>':'')+du(`${st}, ${me}`)+er(`${me}, ${st}`)+du(`${me}, Ultraleicht, VFR von ${esc(nm(q))}, 5 Minuten ${turm?'vor Meldepunkt ___':dir(p.c,from)}, ${alt}, zur Landung, erbitte ${turm?'Einflug in die Kontrollzone':'Landeinformationen'}`)+er(turm?`${ku}, fliegen Sie in die Kontrollzone über ___ ein, QNH ____`:`${ku}, Piste ${rw} in Betrieb, QNH ____`)+du(turm?`Fliege über ___ ein, QNH ____, ${ku}`:`Piste ${rw}, QNH ____, ${ku}`)+du(`${ku}, Gegenanflug Piste ${rw}`)+du(`${ku}, Queranflug Piste ${rw}`)+du(`${ku}, Endanflug Piste ${rw}`)+du(`${ku}, Piste verlassen`))});
+box.innerHTML=(o||'<p>Erst eine Route planen.</p>')+sec('Langen Information (FIS)',du(`Langen Information, ${me}`)+er(`${me}, Langen Information`)+du(`${me}, Ultraleicht, VFR von ${esc(nm(S.r[0]))} nach ${esc(nm(S.r[S.r.length-1]))}, Position ___, ${alt}, erbitte Verkehrsinformationen`)+du(`${ku}, verlasse Ihre Frequenz`))}
+const OPEN=new Set();
+document.addEventListener('toggle',e=>{const k=e.target.dataset?.ap;if(k!=null)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 function build(){
 for(const p of S.r)if(p.n){const a=all().find(a=>a.n==p.n);if(a)for(const k of ['fq','fis','tel','rw','info'])if(!p[k]&&a[k])p[k]=a[k]}
 const n=S.r.length;
-$('#app').innerHTML='<nav><button data-tab="0">Planung</button><button data-tab="1">Flug</button><button data-tab="2">Log</button><button data-tab="3">Karte</button><button data-tab="4" aria-label="Einstellungen" style="flex:0 0 40px">⚙</button></nav><div class="tab">'+card('1 · Route',S.r.map((p,i)=>`<p><b>${i==0?'Start':i==n-1?'Ziel':'Zwischenlandung '+i}</b>${i&&i<n-1?` <button data-del="${i}">Entfernen</button>`:''} ${i?`<button data-mv="${i},-1" aria-label="Nach oben">▲</button>`:''} ${i<n-1?`<button data-mv="${i},1" aria-label="Nach unten">▼</button>`:''}</p>`+fields(p,i)+(i?'<div class="g">'+[['w','Wind bis hier (270/12 '+U()+')'],...(i<n-1?[['stop','Standzeit min']]:[])].map(([k,l])=>`<label>${l}<input data-r="${i}.${k}" value="${esc(p[k])}"></label>`).join('')+'</div>':'')).join('')+(n<6?'<p><button id="add">+ Zwischenlandung</button></p>':''))
+$('#app').innerHTML='<nav><button data-tab="0">Planung</button><button data-tab="1">Flug</button><button data-tab="2">Log</button><button data-tab="3">Karte</button><button data-tab="4">Funk</button><button data-tab="5" aria-label="Einstellungen" style="flex:0 0 40px">⚙</button></nav><div class="tab">'+card('1 · Route',S.r.map((p,i)=>`<p><b>${i==0?'Start':i==n-1?'Ziel':'Zwischenlandung '+i}</b>${i&&i<n-1?` <button data-del="${i}">Entfernen</button>`:''} ${i?`<button data-mv="${i},-1" aria-label="Nach oben">▲</button>`:''} ${i<n-1?`<button data-mv="${i},1" aria-label="Nach unten">▼</button>`:''}</p>`+fields(p,i)+(i?'<div class="g">'+[['w','Wind bis hier (270/12 '+U()+')'],...(i<n-1?[['stop','Standzeit min']]:[])].map(([k,l])=>`<label>${l}<input data-r="${i}.${k}" value="${esc(p[k])}"></label>`).join('')+'</div>':'')).join('')+(n<6?'<p><button id="add">+ Zwischenlandung</button></p>':''))
 +(on('alt')?card('Ausweichplatz (ab Ziel)',fields(S.a??={},'A')+'<p><button data-alt="0">Ausweichplatz entfernen</button></p>'):'<p><button data-alt="1">+ Ausweichplatz</button></p>')
 +(on('sun')?card('Abflug','<div class="g">'+[['date','Datum','date'],['start','Startzeit','time']].map(([k,l,t])=>`<label>${l}<input type="${t}" data-k="${k}" value="${esc(S.v[k])}"></label>`).join('')+'</div>'):'')
 +card('2 · Flugzeug','<select data-sel="1" aria-label="Flugzeug" style="width:100%;font-size:17px;padding:6px">'+S.planes.map((a,i)=>`<option value="${i}" ${i==S.pi?'selected':''}>${esc(a.reg||'Flugzeug '+(i+1))}</option>`).join('')+'</select>'+grid([['tank','Getankt l']]))
 +card('3 · Höhe',grid([['alt','Flughöhe ft'],['var','Missweisung Ost °']])+'<details><summary>Wind von Hand (ohne Netz)</summary><label>METAR hier einfügen (Bodenwind)<input data-k="metar" value="'+esc(S.v.metar)+'"></label>'+grid([['wd','Wind aus °'],['ws','Wind '+U()]])+'</details>')+card('4 · Beladung',grid([['mp','Pilot kg'],['mx','Begleitung kg'],['mg','Gepäck kg']]))
 
-+`<p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="plan"></div>')+'</div><div class="tab"><div id="log"></div></div><div class="tab"></div><div class="tab">'+settings()+backup()+'</div>';
++`<p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="plan"></div>')+'</div><div class="tab"><div id="log"></div></div><div class="tab"></div><div class="tab">'+card('Funk','<p style="font-size:13px">Beispiele in deutscher Sprechweise. Piste, QNH und Antworten gibt immer die Bodenstelle vor.</p><div id="funk" data-raw></div>')+card('Notizen','<textarea rows="6" data-k="note" aria-label="Notizen">'+esc(S.v.note)+'</textarea>')+'</div><div class="tab">'+settings()+backup()+'</div>';
 show();renderLog();
 calc()}
 const pos=s=>{const m=String(s||'').match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);return m&&[m[1]*R,m[2]*R]};
 function calc(){
-let out='',km=0,min=0,ok=true;const tas=num('tas')*F(),ws=num('ws')*F(),wd=num('wd'),row=p=>`<div class="apt"><strong>${esc(p.n||'?')}</strong><span class="sub">${p.rw?'Piste '+esc(p.rw):''}</span>${p.tel?` · <a href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">📞 ${esc(p.tel)}</a>`:''}<div class="fq"><div><small>Platzfrequenz</small><b>${esc(p.fq||'fehlt')}</b></div><div class="fis"><small>Langen Info (FIS)</small><b>${esc(p.fis||'fehlt')}</b></div></div><button style="width:100%" data-log="${esc(p.n||'?')}">⏱ Zeit notieren${(z=>z?` · zuletzt ${z.t}`:'')((S.log||[]).filter(x=>!x.x&&x.n==(p.n||'?')&&x.d==new Date().toLocaleDateString('de-DE')).pop())}</button></div>`;
+let out='',km=0,min=0,ok=true;const tas=num('tas')*F(),ws=num('ws')*F(),wd=num('wd'),row=p=>{const i=p===S.a?'A':S.r.indexOf(p),z=(S.log||[]).filter(x=>!x.x&&x.n==(p.n||'?')&&x.d==new Date().toLocaleDateString('de-DE')).pop();
+return`<details class="apt" data-ap="${i}" ${OPEN.has(String(i))?'open':''}><summary><span><strong>${esc(p.n||'?')}</strong><span class="pi${p.rwa?' sel':''}">Piste ${esc(p.rwa||p.rw||'fehlt')}</span><span class="sub">${z?`zuletzt ${z.t}`:''}</span></span><b>${esc(p.fq||'fehlt')}</b></summary>
+${p.rw?`<div class="rwy">${[...new Set(String(p.rw).match(/\d{2}[LRC]?/g)||[])].map(n=>`<button class="${p.rwa==n?'sel':''}" aria-pressed="${p.rwa==n}" data-rwy="${i},${n}">${n}</button>`).join('')}</div>`:''}
+<p class="sub">Langen Info (FIS) <strong>${esc(p.fis||'fehlt')}</strong>${p.tel?`<br><a href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">📞 ${esc(p.tel)}</a>`:''}${p.info?'<br>'+esc(p.info):''}</p>
+<button data-log="${esc(p.n||'?')}">⏱ Zeit notieren</button></details>`};
 const seg=(p,q,W=[wd,ws])=>{const[wd,ws]=W;const a=pos(p.c),b=pos(q.c);if(!a||!b||!tas)return'Position beider Plätze und TAS eintragen.';
 const dl=b[1]-a[1],d=6371*Math.acos(Math.min(1,Math.sin(a[0])*Math.sin(b[0])+Math.cos(a[0])*Math.cos(b[0])*Math.cos(dl))),tc=(Math.atan2(Math.sin(dl)*Math.cos(b[0]),Math.cos(a[0])*Math.sin(b[0])-Math.sin(a[0])*Math.cos(b[0])*Math.cos(dl))/R+360)%360,x=(wd-tc)*R,s=ws*Math.sin(x)/tas,gs=Math.abs(s)<1?tas*Math.sqrt(1-s*s)-ws*Math.cos(x):0;
 if(!(gs>0))return'Wind zu stark.';const kk=(Math.round(tc+Math.asin(s)/R-num('var')-num('dev'))+720)%360,m=d/gs*60;return{d,m,t:`<div class="kpi"><span class="badge">KK ${String(kk).padStart(3,'0')}°</span><span class="badge t">${m.toFixed(0)} min</span><span class="meta">${d.toFixed(0)} km`+(S.v.alt?` · ${esc(S.v.alt)} ft`:'')+`</span></div>`}};
@@ -133,41 +168,45 @@ const iso=new Date().toLocaleDateString('sv-SE'),Q=(S.log||[]).filter(x=>!x.x&&x
 const parseLocal=(d,t)=>{const[Y,M,D]=d.split('-').map(Number),[h,m]=t.split(':').map(Number);return new Date(Y,M-1,D,h,m).getTime()};
 let j=0,pl=S.v.start?parseLocal(S.v.date||iso,S.v.start):0,cur=pl;DEP=[];
 const find=(k,n)=>{const q=Q.findIndex((x,a)=>a>=j&&x.k==k&&x.n==(n||'?'));if(q<0)return 0;j=q+1;return parseLocal(iso,Q[q].t)};
-S.r.forEach((p,i)=>{if(i){const s=find('S',S.r[i-1].n),dep=s||cur,plan=pl;DEP[i]=dep;const W=pw(p.w),g=leg(S.r[i-1],p,W||undefined);if(g.t){km+=g.d;min+=g.m}else ok=false;const old=W&&Date.now()-p.wt>36e5;out+=`<div class="lg">${g.t||g}<br><small>${W?`Wind ${esc(p.w)}, Stand ${new Date(p.wt||Date.now()).toTimeString().slice(0,5)}${old?' <b>⚠️ VERALTET</b>':''}`:'allgemeiner Wind'}${dep?`<br>Start ${hh(dep)}${s&&plan?` (geplant ${hh(plan)})`:''}`:''}</small></div>`;
-const m=(g.m||0)*6e4,l=find('L',p.n),stop=i<S.r.length-1?(+p.stop||0)*6e4:0;cur=(l||(dep?dep+m:0));if(cur)cur+=stop;if(pl)pl+=m+stop}out+=row(p);if(i&&S.ask==i+1&&i<S.r.length-1)out+=`<div class="out">Neuer Wind für ${esc(p.n)} → ${esc(S.r[i+1].n||'?')}? (270/12 oder METAR)<input data-w="${i+1}"></div>`});
-let af=0;if(on('alt')&&S.a?.n){const g=leg(S.r[S.r.length-1],S.a);if(g.t)af=g.m/60*num('ff');out+=`<p><b>Ausweichplatz</b></p><div class="lg">${g.t||g}${g.t?` · ${af.toFixed(1)} l`:''}</div>`+row(S.a)}
+S.r.forEach((p,i)=>{if(i){const s=find('S',S.r[i-1].n),dep=s||cur,plan=pl;DEP[i]=dep;const W=pw(p.w),g=leg(S.r[i-1],p,W||undefined);if(g.t){km+=g.d;min+=g.m}else ok=false;const old=W&&Date.now()-p.wt>36e5;out+=`<div class="lg">${g.t||g}<br><small>${W?`Wind ${esc(p.w)}, Stand ${new Date(p.wt||Date.now()).toTimeString().slice(0,5)}${old?' <b>⚠️ VERALTET</b>':''}`:ws?'allgemeiner Wind':'<b>⚠️ ohne Wind gerechnet</b>'}${dep?`<br>Start ${hh(dep)}${s&&plan?` (geplant ${hh(plan)})`:''}`:''}</small></div>`;
+const m=(g.m||0)*6e4,l=find('L',p.n),stop=i<S.r.length-1?(+p.stop||0)*6e4:0;cur=(l||(dep?dep+m:0));ETA[i]=cur;if(cur)cur+=stop;if(pl)pl+=m+stop}out+=row(p);if(i&&S.ask==i+1&&i<S.r.length-1)out+=`<div class="out">Neuer Wind für ${esc(p.n)} → ${esc(S.r[i+1].n||'?')}? (270/12 oder METAR)<input data-w="${i+1}"></div>`});
+let af=0;if(on('alt')&&S.a?.n){const g=leg(S.r[S.r.length-1],S.a,pw(S.r[S.r.length-1].w)||undefined);if(g.t)af=g.m/60*num('ff');out+=`<p><b>Ausweichplatz</b></p><div class="lg">${g.t||g}${g.t?` · ${af.toFixed(1)} l`:''}</div>`+row(S.a)}
 const fuel=min/60*num('ff'),res=num('ff'),tank=num('tank'),m=num('me')+num('mp')+num('mx')+num('mg')+tank*.75,mt=num('mtom');
 let sum='';if(ok&&num('ff'))sum+=`Gesamt ${km.toFixed(0)} km, ${Math.round(min)} min\nSprit ${fuel.toFixed(1)} l + ${res.toFixed(1)} l Reserve (60 min)`+(af?` + ${af.toFixed(1)} l Ausweich`:'')+'\n'+(tank>=fuel+res+af?`Tank reicht, ${(tank-fuel-res-af).toFixed(1)} l Überschuss`:`⚠️ Es fehlen ${(fuel+res+af-tank).toFixed(1)} l`)+'\n';
 if(num('me'))sum+=`Abflugmasse ${m.toFixed(0)} kg`+(mt?(m>mt?` ⚠️ ${(m-mt).toFixed(0)} kg zu viel`:`, ${(mt-m).toFixed(0)} kg frei`):'');
-let sw='';if(on('sun')){const z=pos(S.r[S.r.length-1].c);if(!z||!cur||!ok)sw='Sonnenuntergang: Route und Startzeit eintragen.';else{const arr=new Date(cur),[ss,ce]=sunset(z[0],z[1],arr.toLocaleDateString('sv-SE')),left=Math.round((ss-arr)/6e4);
-sw=`Ankunft ${hh(arr)}, Sonnenuntergang ${hh(ss)}\n`+(arr>ce?'⚠️ Ankunft nach Ende der Dämmerung, also in der Nacht!':left<0?'⚠️ Ankunft nach Sonnenuntergang!':left<30?`⚠️ Nur ${left} min Puffer.`:`${left} min Puffer.`)}}
-const swCls=sw.includes('⚠️')?(sw.includes('Nacht')||sw.includes('nach Sonnenuntergang')?' err':' warn'):(sw?' ok':'');const sumCls=sum.includes('⚠️')?' err':(sum?' ok':'');$('#plan').innerHTML=(sw?`<div class="out${swCls}">${sw}</div>`:'')+out+(sum?`<div class="out${sumCls}">${sum}</div>`:'')}
-document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.pl){const[i,k]=d.pl.split('.');S.planes[i][k]=t.value;if(i==S.pi)S.v[k]=t.value;save();calc();return}if(d.w)return;if(d.k){S.v[d.k]=t.value;const w=d.k=='metar'&&t.value.toUpperCase().match(/\b(\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/);if(w){S.v.wd=w[1];S.v.ws=String(Math.round(w[2]*(w[3]=='KT'?1.852:3.6)/F()));for(const k of ['wd','ws'])$(`[data-k="${k}"]`).value=S.v[k]}}else if(d.r){const[i,k]=d.r.split('.'),p=P(i);p[k]=t.value;if(k=='w'){p.wt=Date.now();p.auto=false}if(k=='n'){p.info='';suggest(i,t.value)}}save();calc()});
-document.addEventListener('change',e=>{if(e.target.id=='csv'){load([...e.target.files]);return}if(e.target.dataset.on){(S.on??={})[e.target.dataset.on]=e.target.checked;save();build();return}if(e.target.dataset.unit){unit(e.target.value);return}if(e.target.dataset.sel){S.pi=+e.target.value;Object.assign(S.v,S.planes[S.pi]);save();build();return}if(e.target.dataset.w){const p=S.r[e.target.dataset.w];p.w=e.target.value;p.auto=false;p.wt=Date.now();S.ask=0;save();build();return}if(e.target.dataset.lt){S.log[e.target.dataset.lt].t=e.target.value;save();renderLog();return}const d=e.target.dataset;if(!d.r)return;const p=P(d.r.split('.')[0]),key=String(p.n||'').trim().toUpperCase();if(!d.r.endsWith('.n')&&key&&(p.c||p.fq||p.rw)){S.db[key]={...p};save()}});
+const calm=!ws&&S.r.slice(1).some(p=>!pw(p.w));let sw='',swCls='';if(on('sun')){const z=pos(S.r[S.r.length-1].c),ist=Q.some(x=>x.k=='S'&&x.n==S.r[0].n),miss=[];
+if(!ist){if(!S.v.date)miss.push('Datum');if(!S.v.start)miss.push('Startzeit')}if(!tas)miss.push('Geschwindigkeit');if(!miss.length&&(!z||!cur||!ok))miss.push('vollständige Route');
+if(miss.length)sw='Sonnenuntergang nicht berechenbar. Es fehlt: '+miss.join(', ');else{const arr=new Date(cur),[ss,ce]=sunset(z[0],z[1],arr.toLocaleDateString('sv-SE')),left=Math.round((ss-arr)/6e4);
+sw=`Ankunft ${hh(arr)}, Sonnenuntergang ${hh(ss)}\n`+(arr>ce?'⚠️ Ankunft nach Ende der Dämmerung, also in der Nacht!':left<0?'⚠️ Ankunft nach Sonnenuntergang!':left<30?`⚠️ Nur ${left} min Puffer.`:`${left} min Puffer.`)+(calm?'\n⚠️ ohne Wind gerechnet':'');
+swCls=arr>ce||left<0?' err':left<30||calm?' warn':' ok'}}
+const sumCls=sum.includes('⚠️')?' err':calm?' warn':num('me')&&mt&&num('tank')?' ok':'';funk();$('#plan').innerHTML=(sw?`<div class="out${swCls}">${sw}</div>`:'')+out+(sum?`<div class="out${sumCls}">${sum}</div>`:'')}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.pl){const[i,k]=d.pl.split('.');S.planes[i][k]=t.value;if(i==S.pi)S.v[k]=t.value;save();calc();return}if(d.w)return;if(d.k){S.v[d.k]=t.value;const w=d.k=='metar'&&t.value.toUpperCase().match(/\b(\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/);if(w){S.v.wd=w[1];S.v.ws=String(Math.round(w[2]*(w[3]=='KT'?1.852:3.6)/F()));for(const k of ['wd','ws'])$(`[data-k="${k}"]`).value=S.v[k]}}else if(d.r){const[i,k]=d.r.split('.'),p=P(i);if(k=='n'){const o=all().find(a=>a.n==p.n);if(o&&o.c==p.c&&t.value!=p.n)for(const x of ['c','fq','fis','rw','rwa','tel']){p[x]='';const el=$(`[data-r="${i}.${x}"]`);if(el)el.value=''}}p[k]=t.value;if(k=='w'){p.wt=Date.now();p.auto=false}if(k=='n'){p.info='';suggest(i,t.value)}}save();calc()});
+document.addEventListener('change',e=>{if(e.target.id=='csv'){load([...e.target.files]);return}if(e.target.dataset.on){(S.on??={})[e.target.dataset.on]=e.target.checked;save();build();return}if(e.target.dataset.lang){S.lang=e.target.value;document.documentElement.lang=S.lang;save();build();return}if(e.target.dataset.unit){unit(e.target.value);return}if(e.target.dataset.sel){S.pi=+e.target.value;Object.assign(S.v,S.planes[S.pi]);save();build();return}if(e.target.dataset.w){const p=S.r[e.target.dataset.w];p.w=e.target.value;p.auto=false;p.wt=Date.now();S.ask=0;save();build();return}if(e.target.dataset.lt){S.log[e.target.dataset.lt].t=e.target.value;save();renderLog();return}const d=e.target.dataset;if(!d.r)return;const p=P(d.r.split('.')[0]),key=String(p.n||'').trim().toUpperCase();if(!d.r.endsWith('.n')&&key&&(p.c||p.fq||p.rw)){S.db[key]={n:p.n,c:p.c,fq:p.fq,fis:p.fis,rw:p.rw,tel:p.tel};save()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=+b.dataset.tab;show();scrollTo(0,tab==2?1e6:0);return}
 const D=b.dataset;S.log??=[];
+if(D.rwy){const[i,n]=D.rwy.split(','),p=P(i);p.rwa=p.rwa==n?'':n;save();calc();return}
 if(D.padd){S.planes.push({});save();build();return}
 if(D.pdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}S.planes.splice(+D.pdel,1);S.pi=0;Object.assign(S.v,S.planes[0]);save();build();return}
 if(D.alt){(S.on??={}).alt=D.alt=='1';if(D.alt=='0')S.a={};save();build();return}
-if(D.new){if(Date.now()-armed>4000){armed=Date.now();b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>b.textContent='Neuer Flug',4000);return}armed=0;S.r=[{},{}];S.a={};S.on={};S.ask=0;for(const k of ['metar','wd','ws','alt','mp','mx','mg','date','start'])delete S.v[k];save();build();return}
-if(D.log){const d=new Date(),t=d.toTimeString().slice(0,5),last=S.log.filter(x=>!x.x).pop();S.log.push({n:D.log,t,d:d.toLocaleDateString('de-DE'),k:!last||last.k=='L'?'S':'L'});save();renderLog();const j=S.r.findIndex(x=>x.n==D.log);if(S.log[S.log.length-1].k=='L'&&j>0&&j<S.r.length-1){S.ask=j+1;save();calc()}return}
+if(D.new){if(Date.now()-armed>4000){armed=Date.now();b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>b.textContent='Neuer Flug',4000);return}armed=0;S.r=[{},{}];S.a={};S.on={};S.ask=0;for(const k of ['metar','wd','ws','alt','mp','mx','mg','date','start','note'])delete S.v[k];save();build();return}
+if(D.log){const d=new Date(),t=d.toTimeString().slice(0,5),last=S.log.filter(x=>!x.x&&x.d==d.toLocaleDateString('de-DE')).pop();S.log.push({n:D.log,t,d:d.toLocaleDateString('de-DE'),k:!last||last.k=='L'?'S':'L'});save();renderLog();const j=S.r.findIndex(x=>x.n==D.log);if(S.log[S.log.length-1].k=='L'&&j>0&&j<S.r.length-1){S.ask=j+1;save();calc()}return}
 if(D.kind){const[i,k]=D.kind.split(',');S.log[i].k=k;save();renderLog();return}
 if(D.undo){delete S.log[D.undo].x;save();renderLog();return}
-if(D.rm){const z=S.log[D.rm];if(!z.x)z.x=Date.now();else if(Date.now()-z.x>=5000)S.log.splice(+D.rm,1);save();renderLog();return}if(b.dataset.pick){Object.assign(P(b.dataset.pick),all().find(a=>a.n==b.dataset.n))}else if(b.id=='add')S.r.splice(-1,0,{});else if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',').map(Number);[S.r[i],S.r[i+d]]=[S.r[i+d],S.r[i]]}else if(b.dataset.del)S.r.splice(+b.dataset.del,1);else return;save();build()});
+if(D.rm){const z=S.log[D.rm];if(!z.x)z.x=Date.now();else if(Date.now()-z.x>=5000)S.log.splice(+D.rm,1);save();renderLog();return}if(b.dataset.pick){Object.assign(P(b.dataset.pick),{c:'',fq:'',fis:'',rw:'',rwa:'',tel:'',info:''},all().find(a=>a.n==b.dataset.n))}else if(b.id=='add')S.r.splice(-1,0,{});else if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',').map(Number);[S.r[i],S.r[i+d]]=[S.r[i+d],S.r[i]]}else if(b.dataset.del)S.r.splice(+b.dataset.del,1);else return;save();build()});
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toTimeString().slice(0,5)+' LT, '+d.toISOString().slice(11,16)+' UTC'};
 let sx=null,sy=0;
 document.addEventListener('touchstart',e=>{sx=e.touches.length==1&&!e.target.closest('input,textarea,#map')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const t=Math.max(0,Math.min(4,tab+(dx<0?1:-1)));if(t!=tab){tab=t;show();scrollTo(0,tab==2?1e6:0)}}},{passive:true});
+document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const t=Math.max(0,Math.min(5,tab+(dx<0?1:-1)));if(t!=tab){tab=t;show();scrollTo(0,tab==2?1e6:0)}}},{passive:true});
 tick();setInterval(tick,5000);build();
 // Automatischer Höhenwind (nur selbst gehostet)
 const C={};
-async function autowind(){let neu=false;const day=S.v.date||new Date().toLocaleDateString('sv-SE'),start=new Date(day+'T'+(S.v.start||new Date().toTimeString().slice(0,5)));
+async function autowind(){let neu=false,frisch=false;const day=S.v.date||new Date().toLocaleDateString('sv-SE'),start=new Date(day+'T'+(S.v.start||new Date().toTimeString().slice(0,5)));
 for(let i=1;i<S.r.length;i++){const p=S.r[i],a=pos(S.r[i-1].c),b=pos(p.c);if(!a||(p.w&&!p.auto&&Date.now()-p.wt<36e5))continue;const v=p.viaFrom==S.r[i-1].c&&p.via||[];const c=v.length?[v[Math.floor(v.length/2)][0]*R,v[Math.floor(v.length/2)][1]*R]:b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:a;
 const L=(+S.v.alt||2000)>1500?'925hPa':'10m',iso=new Date(DEP[i]||+start).toISOString().slice(0,13)+':00';
 try{const url=`https://api.open-meteo.com/v1/forecast?latitude=${(c[0]/R).toFixed(2)}&longitude=${(c[1]/R).toFixed(2)}&hourly=wind_speed_${L},wind_direction_${L}&wind_speed_unit=${S.unit=='kt'?'kn':'kmh'}&timezone=UTC&forecast_days=7`;
 if(!C[url]||Date.now()-C[url].t>9e5)C[url]={t:Date.now(),d:await(await fetch(url)).json()};const H=C[url].d.hourly,j=H.time.indexOf(iso);
-if(j>=0){const v=String(Math.round(H['wind_direction_'+L][j])).padStart(3,'0')+'/'+Math.round(H['wind_speed_'+L][j]);if(v!=p.w)neu=true;p.w=v;p.wt=C[url].t;p.auto=true}}catch(e){}}
-if(neu){save();if(!document.activeElement||document.activeElement.tagName!='INPUT')build()}}
+if(j>=0){const v=String(Math.round(H['wind_direction_'+L][j])).padStart(3,'0')+'/'+Math.round(H['wind_speed_'+L][j]);if(v!=p.w)neu=true;p.w=v;p.wt=C[url].t;p.auto=true;frisch=true}else if(p.auto){p.w='';neu=true}}catch(e){}}
+if(neu||frisch){save();if(!document.activeElement||document.activeElement.tagName!='INPUT')neu?build():calc()}}
 autowind();setInterval(autowind,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autowind()});
 for(const e of ['change','click'])document.addEventListener(e,()=>setTimeout(autowind,300));
 </script><p style="text-align:center;font-size:12px">Winddaten: Open-Meteo.com (Modellvorhersage, keine Flugwetterberatung)</p><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><script>
@@ -253,6 +292,14 @@ alle Rechte vorbehalten|all rights reserved
 Winddaten|Wind data
 Modellvorhersage, keine Flugwetterberatung|model forecast, not an aviation weather briefing
 Ausweichplatz entfernen|Remove alternate
+Piste wählen|Select runway
+Piste (antippen zum Wählen)|Runway (tap to select)
+Funk|Radio
+Notizen|Notes
+Beispiele in deutscher Sprechweise. Piste, QNH und Antworten gibt immer die Bodenstelle vor.|German phraseology examples. Runway, QNH and replies always come from the ground station.
+Sonnenuntergang nicht berechenbar. Es fehlt:|Cannot calculate sunset. Missing:
+vollständige Route|complete route
+ohne Wind gerechnet|calculated without wind
 Platzfrequenz|Airfield freq.
 Datensicherung|Data backup
 Sicherung speichern|Save backup
@@ -289,10 +336,7 @@ const L=['de','en'],esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),A='A-Za-zÀ-�
 const M=new Map(T.map(r=>[r[0],r])),re=new RegExp(`(?<![${A}])(${[...M.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|')})(?![${A}])`,'g');
 const tr=s=>{const i=L.indexOf(S.lang||'de');return i>0?s.replace(re,k=>M.get(k)[i]):s};
 function walk(){const w=document.createTreeWalker(document.body,4);let n;while(n=w.nextNode()){if(/SCRIPT|STYLE|OPTION/.test(n.parentNode.nodeName)||n.parentNode.closest('[data-raw]'))continue;if(n.nodeValue!==n._t)n._o=n.nodeValue;const v=tr(n._o);n._t=v;if(n.nodeValue!==v)n.nodeValue=v}}
-const sel=document.createElement('select');sel.setAttribute('aria-label','Sprache / Language');sel.style.cssText='font:600 15px Barlow,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:6px';
-sel.innerHTML=['Deutsch','English'].map((n,i)=>`<option value="${L[i]}">${n}</option>`).join('');if(!L.includes(S.lang))S.lang='de';sel.value=S.lang;
-sel.onchange=()=>{S.lang=sel.value;document.documentElement.lang=S.lang;save();walk()};
-document.querySelector('header').insertBefore(sel,document.querySelector('#clock'));
+if(!L.includes(S.lang))S.lang='de';
 new MutationObserver(walk).observe(document.body,{subtree:true,childList:true,characterData:true});document.documentElement.lang=S.lang||'de';walk();
 })();
 </script><script>
@@ -376,7 +420,7 @@ const d=document.createElement('details');d.setAttribute('data-raw','');d.style.
 const fill=()=>{d.innerHTML=H[S.lang]||H.de};fill();
 document.querySelector('main').append(d);
 
-document.addEventListener('change',e=>{if(e.target.closest('header'))setTimeout(fill)});
+document.addEventListener('change',e=>{if(e.target.dataset.lang)setTimeout(fill)});
 })();
 </script>
 </body></html>
