@@ -53,7 +53,7 @@ const icao=a=>(a.n.match(/\(([A-Z0-9]{4})\)/i)||[])[1]?.toUpperCase(),nk=a=>a.n.
 const all=()=>{const L=[],M=new Map();for(const a of [...IMP,...BASE,...Object.values(S.db)]){const K=[icao(a)&&'i'+icao(a),'n'+nk(a),a.c&&'c'+a.c].filter(Boolean),v=Object.fromEntries(Object.entries(a).filter(e=>e[1]));let x=K.map(k=>M.get(k)).find(Boolean);
 if(!x){x={fis:'',tel:'',...v};L.push(x)}else Object.assign(x,v,{n:icao(a)?a.n:x.n});K.forEach(k=>M.set(k,x))}return L};
 function suggest(i,q){const w=q.toUpperCase().split(/\s+/).filter(Boolean);$('#s'+i).innerHTML=w.length?all().filter(a=>w.every(x=>a.n.toUpperCase().includes(x))).slice(0,5).map(a=>`<button data-pick="${i}" data-n="${esc(a.n)}">${esc(a.n)}</button>`).join(''):''}
-async function load(files){const msg=$('#msg');try{const T={};for(const file of files){const d=await new Promise((ok,no)=>Papa.parse(file,{header:true,skipEmptyLines:true,complete:r=>ok(r.data),error:no})),x=d[0]||{};T['latitude_deg'in x?'a':'le_ident'in x?'r':'f']=d}
+async function load(files){const msg=$('#msg')||{};try{const T={};for(const file of files){const d=await new Promise((ok,no)=>Papa.parse(file,{header:true,skipEmptyLines:true,complete:r=>ok(r.data),error:no})),x=d[0]||{};T['latitude_deg'in x?'a':'le_ident'in x?'r':'f']=d}
 if(!T.a||!T.r||!T.f){msg.textContent='Bitte alle drei Dateien zusammen auswählen.';return}
 const by=l=>l.reduce((m,x)=>((m[x.airport_ident]??=[]).push(x),m),{}),r=by(T.r),q=by(T.f);
 IMP=T.a.filter(a=>['DE','AT','CH'].includes(a.iso_country)&&/airport/.test(a.type)).map(a=>{const rw=(r[a.ident]||[]).filter(x=>x.closed!='1'),fr=q[a.ident]||[];return{n:`${a.name} (${a.ident})`,c:(+a.latitude_deg).toFixed(4)+', '+(+a.longitude_deg).toFixed(4),fq:fr.slice(0,2).map(x=>(+x.frequency_mhz).toFixed(3)).join(' / '),rw:rw.map(x=>x.le_ident+'/'+x.he_ident).join(' '),info:rw.map(x=>`${Math.round(x.length_ft*.3048)||'?'} m ${x.surface}`).join(', ')+` · Höhe ${a.elevation_ft||'?'} ft · Quelle OurAirports, prüfen!`}});
@@ -83,10 +83,9 @@ $('#app').innerHTML='<nav><button data-tab="0">Erstellung</button><button data-t
 +(on('alt')?card('Ausweichplatz (ab Ziel)',fields(S.a??={},'A')+'<p><button data-alt="0">Ausweichplatz entfernen</button></p>'):'<p><button data-alt="1">+ Ausweichplatz</button></p>')
 +(on('sun')?card('Abflug','<div class="g">'+[['date','Datum','date'],['start','Startzeit','time']].map(([k,l,t])=>`<label>${l}<input type="${t}" data-k="${k}" value="${esc(S.v[k])}"></label>`).join('')+'</div>'):'')
 +card('2 · Flugzeug',grid([['reg','Kennzeichen'],['tank','Getankt l'],['ff','Verbrauch l/h'],['tas','TAS km/h'],['dev','Deviation °'],['me','Leergewicht kg'],['mtom','MTOW kg']]))
-+card('3 · Wind und Höhe','<label>METAR hier einfügen (Bodenwind)<input data-k="metar" value="'+esc(S.v.metar)+'"></label><div class="res">Setzt die Windfelder. <a href="https://metar-taf.com" target="_blank" rel="noopener">Wetter nachsehen</a></div>'+grid([['wd','Wind aus °'],['ws','Wind km/h'],['alt','Flughöhe ft'],['var','Missweisung Ost °']]))
-+card('4 · Beladung',grid([['mp','Pilot kg'],['mx','Begleitung kg'],['mg','Gepäck kg']]))
++card('3 · Höhe',grid([['alt','Flughöhe ft'],['var','Missweisung Ost °']])+'<details><summary>Wind von Hand (ohne Netz)</summary><label>METAR hier einfügen (Bodenwind)<input data-k="metar" value="'+esc(S.v.metar)+'"></label>'+grid([['wd','Wind aus °'],['ws','Wind km/h']])+'</details>')+card('4 · Beladung',grid([['mp','Pilot kg'],['mx','Begleitung kg'],['mg','Gepäck kg']]))
 
-+`<details><summary>Flugplatzdaten laden</summary><p>Von ourairports.com/data die Dateien airports.csv, runways.csv und airport-frequencies.csv laden und hier zusammen auswählen (DE, AT, CH). Freie Community-Daten, vor dem Flug mit der AIP prüfen.</p><input type="file" id="csv" accept=".csv" multiple><p id="msg">${IMP.length} Plätze geladen.</p></details><p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="plan"></div>')+'</div><div class="tab"><div id="log"></div></div>';
++`<p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="plan"></div>')+'</div><div class="tab"><div id="log"></div></div>';
 show();renderLog();
 calc()}
 const pos=s=>{const m=String(s||'').match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);return m&&[m[1]*R,m[2]*R]};
@@ -216,6 +215,8 @@ alle Rechte vorbehalten|all rights reserved
 Winddaten|Wind data
 Modellvorhersage, keine Flugwetterberatung|model forecast, not an aviation weather briefing
 Ausweichplatz entfernen|Remove alternate
+Höhe|Altitude
+Wind von Hand (ohne Netz)|Manual wind (offline)
 geplant|planned
 zuletzt|last`.split('\n').map(l=>l.split('|'));
 const L=['de','en'],esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),A='A-Za-zÀ-ž';
