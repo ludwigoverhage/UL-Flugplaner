@@ -40,6 +40,7 @@ details{background:var(--paper);margin-bottom:8px;padding:0 10px}summary{font:70
 <div id="app"></div>
 <p style="text-align:center;font-size:12px">© 2026 Ludwig Overhage, alle Rechte vorbehalten</p>
 </main>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script>
 let S={v:{var:'4',dev:'0'},r:[{},{}],db:{}};
@@ -79,21 +80,23 @@ const pw=s=>{s=String(s||'').toUpperCase();const m=s.match(/\b(\d{3})(\d{2,3})(?
 let DEP=[];
 function build(){
 const n=S.r.length;
-$('#app').innerHTML='<nav><button data-tab="0">Erstellung</button><button data-tab="1">Flug</button><button data-tab="2">Nachbereitung</button></nav><div class="tab">'+card('1 · Route',S.r.map((p,i)=>`<p><b>${i==0?'Start':i==n-1?'Ziel':'Zwischenlandung '+i}</b>${i&&i<n-1?` <button data-del="${i}">Entfernen</button>`:''} ${i?`<button data-mv="${i},-1" aria-label="Nach oben">▲</button>`:''} ${i<n-1?`<button data-mv="${i},1" aria-label="Nach unten">▼</button>`:''}</p>`+fields(p,i)+(i?'<div class="g">'+[['w','Wind bis hier (270/12 kt)'],...(i<n-1?[['stop','Standzeit min']]:[])].map(([k,l])=>`<label>${l}<input data-r="${i}.${k}" value="${esc(p[k])}"></label>`).join('')+'</div>':'')).join('')+(n<6?'<p><button id="add">+ Zwischenlandung</button></p>':''))
+$('#app').innerHTML='<nav><button data-tab="0">Erstellung</button><button data-tab="1">Flug</button><button data-tab="2">Nachbereitung</button><button data-tab="3">Karte</button></nav><div class="tab">'+card('1 · Route',S.r.map((p,i)=>`<p><b>${i==0?'Start':i==n-1?'Ziel':'Zwischenlandung '+i}</b>${i&&i<n-1?` <button data-del="${i}">Entfernen</button>`:''} ${i?`<button data-mv="${i},-1" aria-label="Nach oben">▲</button>`:''} ${i<n-1?`<button data-mv="${i},1" aria-label="Nach unten">▼</button>`:''}</p>`+fields(p,i)+(i?'<div class="g">'+[['w','Wind bis hier (270/12 kt)'],...(i<n-1?[['stop','Standzeit min']]:[])].map(([k,l])=>`<label>${l}<input data-r="${i}.${k}" value="${esc(p[k])}"></label>`).join('')+'</div>':'')).join('')+(n<6?'<p><button id="add">+ Zwischenlandung</button></p>':''))
 +(on('alt')?card('Ausweichplatz (ab Ziel)',fields(S.a??={},'A')+'<p><button data-alt="0">Ausweichplatz entfernen</button></p>'):'<p><button data-alt="1">+ Ausweichplatz</button></p>')
 +(on('sun')?card('Abflug','<div class="g">'+[['date','Datum','date'],['start','Startzeit','time']].map(([k,l,t])=>`<label>${l}<input type="${t}" data-k="${k}" value="${esc(S.v[k])}"></label>`).join('')+'</div>'):'')
 +card('2 · Flugzeug',grid([['reg','Kennzeichen'],['tank','Getankt l'],['ff','Verbrauch l/h'],['tas','TAS km/h'],['dev','Deviation °'],['me','Leergewicht kg'],['mtom','MTOW kg']]))
 +card('3 · Höhe',grid([['alt','Flughöhe ft'],['var','Missweisung Ost °']])+'<details><summary>Wind von Hand (ohne Netz)</summary><label>METAR hier einfügen (Bodenwind)<input data-k="metar" value="'+esc(S.v.metar)+'"></label>'+grid([['wd','Wind aus °'],['ws','Wind km/h']])+'</details>')+card('4 · Beladung',grid([['mp','Pilot kg'],['mx','Begleitung kg'],['mg','Gepäck kg']]))
 
-+`<p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="plan"></div>')+'</div><div class="tab"><div id="log"></div></div>';
++`<p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="plan"></div>')+'</div><div class="tab"><div id="log"></div></div><div class="tab"></div>';
 show();renderLog();
 calc()}
 const pos=s=>{const m=String(s||'').match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);return m&&[m[1]*R,m[2]*R]};
 function calc(){
 let out='',km=0,min=0,ok=true;const tas=num('tas'),ws=num('ws'),wd=num('wd'),row=p=>`<div class="pt"><span>${esc(p.n||'?')} ${p.rw?'· '+esc(p.rw):''}${on('ppr')&&p.tel?`<br><a style="font-size:17px" href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">📞 ${esc(p.tel)}</a>`:''}</span><b>${esc(p.fq)}<br><small>Langen Info (FIS) ${esc(p.fis||'fehlt')}</small></b></div><button style="width:100%" data-log="${esc(p.n||'?')}">⏱ Zeit notieren${(z=>z?` · zuletzt ${z.t}`:'')((S.log||[]).filter(x=>!x.x&&x.n==(p.n||'?')&&x.d==new Date().toLocaleDateString('de-DE')).pop())}</button>`;
-const leg=(p,q,W=[wd,ws])=>{const[wd,ws]=W;const a=pos(p.c),b=pos(q.c);if(!a||!b||!tas)return'Position beider Plätze und TAS eintragen.';
+const seg=(p,q,W=[wd,ws])=>{const[wd,ws]=W;const a=pos(p.c),b=pos(q.c);if(!a||!b||!tas)return'Position beider Plätze und TAS eintragen.';
 const dl=b[1]-a[1],d=6371*Math.acos(Math.min(1,Math.sin(a[0])*Math.sin(b[0])+Math.cos(a[0])*Math.cos(b[0])*Math.cos(dl))),tc=(Math.atan2(Math.sin(dl)*Math.cos(b[0]),Math.cos(a[0])*Math.sin(b[0])-Math.sin(a[0])*Math.cos(b[0])*Math.cos(dl))/R+360)%360,x=(wd-tc)*R,s=ws*Math.sin(x)/tas,gs=Math.abs(s)<1?tas*Math.sqrt(1-s*s)-ws*Math.cos(x):0;
 if(!(gs>0))return'Wind zu stark.';const kk=(Math.round(tc+Math.asin(s)/R-num('var')-num('dev'))+720)%360,m=d/gs*60;return{d,m,t:`KK ${String(kk).padStart(3,'0')}° · ${d.toFixed(0)} km · ${m.toFixed(0)} min`+(S.v.alt?` · ${esc(S.v.alt)} ft`:'')}};
+const leg=(p,q,W)=>{const v=q.viaFrom==p.c&&q.via||[];if(!v.length)return seg(p,q,W);const P=[p,...v.map(w=>({c:w.join(', ')})),q];let d=0,m=0;const t=[];
+for(let k=1;k<P.length;k++){const g=seg(P[k-1],P[k],W);if(!g.t)return g;d+=g.d;m+=g.m;t.push(`${k<P.length-1?'WP '+k:esc(q.n||'?')}: ${g.t}`)}return{d,m,t:t.join('<br>')}};
 const iso=new Date().toLocaleDateString('sv-SE'),Q=(S.log||[]).filter(x=>!x.x&&x.t&&x.d==new Date().toLocaleDateString('de-DE')),hh=t=>new Date(t).toTimeString().slice(0,5);
 let j=0,pl=S.v.start?+new Date((S.v.date||iso)+'T'+S.v.start):0,cur=pl;DEP=[];
 const find=(k,n)=>{const q=Q.findIndex((x,a)=>a>=j&&x.k==k&&x.n==(n||'?'));if(q<0)return 0;j=q+1;return +new Date(iso+'T'+Q[q].t)};
@@ -118,8 +121,8 @@ if(D.undo){delete S.log[D.undo].x;save();renderLog();return}
 if(D.rm){const z=S.log[D.rm];if(!z.x)z.x=Date.now();else if(Date.now()-z.x>=5000)S.log.splice(+D.rm,1);save();renderLog();return}if(b.dataset.pick){Object.assign(P(b.dataset.pick),all().find(a=>a.n==b.dataset.n))}else if(b.id=='add')S.r.splice(-1,0,{});else if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',').map(Number);[S.r[i],S.r[i+d]]=[S.r[i+d],S.r[i]]}else if(b.dataset.del)S.r.splice(+b.dataset.del,1);else return;save();build()});
 const tick=()=>{const d=new Date();$('#clock').textContent=d.toTimeString().slice(0,5)+' LT, '+d.toISOString().slice(11,16)+' UTC'};
 let sx=null,sy=0;
-document.addEventListener('touchstart',e=>{sx=e.touches.length==1&&!e.target.closest('input,textarea')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const t=Math.max(0,Math.min(2,tab+(dx<0?1:-1)));if(t!=tab){tab=t;show();scrollTo(0,tab==2?1e6:0)}}},{passive:true});
+document.addEventListener('touchstart',e=>{sx=e.touches.length==1&&!e.target.closest('input,textarea,#map')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const t=Math.max(0,Math.min(3,tab+(dx<0?1:-1)));if(t!=tab){tab=t;show();scrollTo(0,tab==2?1e6:0)}}},{passive:true});
 tick();setInterval(tick,5000);build();
 // Automatischer Höhenwind (nur selbst gehostet)
 const C={};
@@ -216,6 +219,14 @@ Winddaten|Wind data
 Modellvorhersage, keine Flugwetterberatung|model forecast, not an aviation weather briefing
 Ausweichplatz entfernen|Remove alternate
 Höhe|Altitude
+Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: entfernen.|Tap the map to add a waypoint. Drag to move it. Tap a waypoint to remove it.
+⚠️ Community-Daten, keine amtliche Karte. ICAO-Karte benutzen!|⚠️ Community data, not an official chart. Use the ICAO chart!
+⚠️ Ohne Schlüssel keine Lufträume. ICAO-Karte benutzen!|⚠️ No airspaces without a key. Use the ICAO chart!
+⚠️ Lufträume laden nicht. Schlüssel und Internet prüfen.|⚠️ Airspaces not loading. Check key and internet.
+openAIP-Schlüssel (für Lufträume)|openAIP key (for airspaces)
+Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.|Map could not load. Reopen with internet.
+Wegpunkt entfernen|Remove waypoint
+Karte|Map
 Wind von Hand (ohne Netz)|Manual wind (offline)
 geplant|planned
 zuletzt|last`.split('\n').map(l=>l.split('|'));
@@ -234,5 +245,37 @@ new MutationObserver(walk).observe(document.body,{subtree:true,childList:true,ch
 (async()=>{try{if(IMP.length&&Date.now()-(+localStorage.getItem('ulimp_t')||0)<2592e6)return;
 const texts=[];for(const f of ['airports.csv','runways.csv','airport-frequencies.csv']){const r=await fetch(f);if(!r.ok)return;texts.push(await r.text())}
 await load(texts);if(IMP.length)localStorage.setItem('ulimp_t',Date.now())}catch(e){}})();
+</script>
+<script>
+(()=>{if(!window.L){const m=()=>{const t=document.querySelectorAll('.tab')[3];if(t)t.textContent='Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.'};const B=build;build=()=>{B();m()};m();return}
+const box=document.createElement('label');box.textContent='openAIP-Schlüssel (für Lufträume)';const key=document.createElement('input');key.autocomplete='off';key.value=S.oaip||'';box.append(key);
+let air;const airspace=()=>{if(air){air.remove();air=null}if(map&&S.oaip)air=L.tileLayer('https://api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey='+encodeURIComponent(S.oaip),{minZoom:4,maxNativeZoom:14,maxZoom:17,attribution:'© openAIP'}).on('tileerror',()=>{warn.textContent='⚠️ Lufträume laden nicht. Schlüssel und Internet prüfen.'}).addTo(map)};
+key.onchange=()=>{S.oaip=key.value.trim();save();warn.textContent=text();airspace()};
+const text=()=>S.oaip?'⚠️ Community-Daten, keine amtliche Karte. ICAO-Karte benutzen!':'⚠️ Ohne Schlüssel keine Lufträume. ICAO-Karte benutzen!';
+const el=document.createElement('div');el.id='map';el.style.cssText='height:68vh;position:relative;z-index:0';
+const hint=document.createElement('p');hint.textContent='Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: entfernen.';
+const warn=document.createElement('p');warn.textContent=text();warn.style.fontWeight='600';
+let map,layer,last='';
+const ll=c=>{const a=pos(c);return a&&[a[0]/R,a[1]/R]};
+const pts=i=>S.r[i].viaFrom==S.r[i-1].c?S.r[i].via||[]:[];
+const set=(i,v)=>{S.r[i].via=v;S.r[i].viaFrom=S.r[i-1].c;save();calc();draw()};
+function draw(){layer.clearLayers();const all=[];
+S.r.forEach((p,i)=>{const c=ll(p.c);if(!c)return;all.push(c);const name=document.createElement('b');name.textContent=(p.n||'?')+(p.fq?' · '+p.fq:'');
+L.circleMarker(c,{radius:9,color:'#17181a',weight:3,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(name,{permanent:true,direction:'top'}).addTo(layer);
+if(!i||!ll(S.r[i-1].c))return;const v=pts(i);L.polyline([ll(S.r[i-1].c),...v,c],{color:'#1f5fbf',weight:4}).addTo(layer);
+v.forEach((w,k)=>{all.push(w);const m=L.marker(w,{draggable:true,icon:L.divIcon({className:'',iconSize:[28,28],html:`<div style="width:28px;height:28px;border-radius:50%;background:#1f5fbf;color:#fff;font:700 14px/28px sans-serif;text-align:center">${k+1}</div>`})}).addTo(layer);
+m.on('dragend',()=>{const n=[...v],g=m.getLatLng();n[k]=[g.lat,g.lng];set(i,n)});
+const b=document.createElement('button');b.textContent='Wegpunkt entfernen';b.onclick=()=>{map.closePopup();set(i,v.filter((_,x)=>x!=k))};m.bindPopup(b)})});
+const key=S.r.map(p=>p.c).join();if(all.length&&key!=last){last=key;map.fitBounds(all,{padding:[40,40],maxZoom:11})}}
+function add(e){const w=[e.latlng.lat,e.latlng.lng];let best=null;
+for(let i=1;i<S.r.length;i++){const a=ll(S.r[i-1].c),z=ll(S.r[i].c);if(!a||!z)continue;const line=[a,...pts(i),z];
+for(let k=1;k<line.length;k++){const x=map.distance(line[k-1],w)+map.distance(w,line[k])-map.distance(line[k-1],line[k]);if(!best||x<best.x)best={x,i,k}}}
+if(!best)return;const v=[...pts(best.i)];v.splice(best.k-1,0,w);set(best.i,v)}
+function mount(){const t=document.querySelectorAll('.tab')[3];if(t&&el.parentNode!=t)t.append(box,hint,el,warn)}
+function open(){if(tab!=3)return;mount();if(!map){map=L.map(el).setView([51,10],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',add);airspace()}map.invalidateSize();draw()}
+const B=build;build=()=>{B();mount();if(tab==3)open()};mount();
+document.addEventListener('click',e=>{if(e.target.closest('nav button'))open()});
+document.addEventListener('touchend',()=>setTimeout(()=>{if(tab==3)open()},50));
+})();
 </script>
 </body></html>
