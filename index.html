@@ -96,7 +96,7 @@ const seg=(p,q,W=[wd,ws])=>{const[wd,ws]=W;const a=pos(p.c),b=pos(q.c);if(!a||!b
 const dl=b[1]-a[1],d=6371*Math.acos(Math.min(1,Math.sin(a[0])*Math.sin(b[0])+Math.cos(a[0])*Math.cos(b[0])*Math.cos(dl))),tc=(Math.atan2(Math.sin(dl)*Math.cos(b[0]),Math.cos(a[0])*Math.sin(b[0])-Math.sin(a[0])*Math.cos(b[0])*Math.cos(dl))/R+360)%360,x=(wd-tc)*R,s=ws*Math.sin(x)/tas,gs=Math.abs(s)<1?tas*Math.sqrt(1-s*s)-ws*Math.cos(x):0;
 if(!(gs>0))return'Wind zu stark.';const kk=(Math.round(tc+Math.asin(s)/R-num('var')-num('dev'))+720)%360,m=d/gs*60;return{d,m,t:`KK ${String(kk).padStart(3,'0')}° · ${d.toFixed(0)} km · ${m.toFixed(0)} min`+(S.v.alt?` · ${esc(S.v.alt)} ft`:'')}};
 const leg=(p,q,W)=>{const v=q.viaFrom==p.c&&q.via||[];if(!v.length)return seg(p,q,W);const P=[p,...v.map(w=>({c:w.join(', ')})),q];let d=0,m=0;const t=[];
-for(let k=1;k<P.length;k++){const g=seg(P[k-1],P[k],W);if(!g.t)return g;d+=g.d;m+=g.m;t.push(`${k<P.length-1?'WP '+k:esc(q.n||'?')}: ${g.t}`)}return{d,m,t:t.join('<br>')}};
+for(let k=1;k<P.length;k++){const g=seg(P[k-1],P[k],W);if(!g.t)return g;d+=g.d;m+=g.m;t.push(g.t+(k<P.length-1?`<div class="pt"><span>📍 WP ${k}<br><small>${v[k-1].map(x=>x.toFixed(4)).join(', ')}</small></span></div>`:''))}return{d,m,t:t.join('')}};
 const iso=new Date().toLocaleDateString('sv-SE'),Q=(S.log||[]).filter(x=>!x.x&&x.t&&x.d==new Date().toLocaleDateString('de-DE')),hh=t=>new Date(t).toTimeString().slice(0,5);
 let j=0,pl=S.v.start?+new Date((S.v.date||iso)+'T'+S.v.start):0,cur=pl;DEP=[];
 const find=(k,n)=>{const q=Q.findIndex((x,a)=>a>=j&&x.k==k&&x.n==(n||'?'));if(q<0)return 0;j=q+1;return +new Date(iso+'T'+Q[q].t)};
@@ -227,6 +227,10 @@ Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: 
 ⚠️ Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!|⚠️ Chart not fully loaded. Use the ICAO chart!
 Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.|Map could not load. Reopen with internet.
 Wegpunkt entfernen|Remove waypoint
+📍 Meine Position zeigen|📍 Show my position
+📍 Position stoppen|📍 Stop tracking
+Kein GPS-Signal oder Standort nicht erlaubt.|No GPS signal or location not allowed.
+Suche GPS …|Searching GPS …
 Karte|Map
 Wind von Hand (ohne Netz)|Manual wind (offline)
 geplant|planned
@@ -270,8 +274,22 @@ function add(e){const w=[e.latlng.lat,e.latlng.lng];let best=null;
 for(let i=1;i<S.r.length;i++){const a=ll(S.r[i-1].c),z=ll(S.r[i].c);if(!a||!z)continue;const line=[a,...pts(i),z];
 for(let k=1;k<line.length;k++){const x=map.distance(line[k-1],w)+map.distance(w,line[k])-map.distance(line[k-1],line[k]);if(!best||x<best.x)best={x,i,k}}}
 if(!best)return;const v=[...pts(best.i)];v.splice(best.k-1,0,w);set(best.i,v)}
-function mount(){const t=document.querySelectorAll('.tab')[3];if(t&&el.parentNode!=t)t.append(hint,el,warn)}
-function open(){if(tab!=3)return;mount();if(!map){map=L.map(el).setView([52.3,11.6],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',add);ofm()}map.invalidateSize();draw()}
+const gb=document.createElement('button');gb.textContent='📍 Meine Position zeigen';gb.style.width='100%';
+const info=document.createElement('p');info.style.fontWeight='600';
+let watch=null,me=null,prev=null,hd=0,follow=true,lock=null;
+const stop=()=>{navigator.geolocation.clearWatch(watch);watch=null;if(me){me.remove();me=null}if(lock){lock.release();lock=null}info.textContent='';gb.textContent='📍 Meine Position zeigen'};
+gb.onclick=()=>{if(watch!==null){stop();return}if(!navigator.geolocation||!map){info.textContent='Kein GPS-Signal oder Standort nicht erlaubt.';return}
+follow=true;gb.textContent='📍 Position stoppen';info.textContent='Suche GPS …';navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});
+watch=navigator.geolocation.watchPosition(g=>{const c=g.coords,w=[c.latitude,c.longitude];
+if(Number.isFinite(c.heading))hd=c.heading;else if(prev&&map.distance(prev,w)>15){const y=(w[1]-prev[1])*Math.cos(w[0]*R),x=w[0]-prev[0];hd=Math.atan2(y,x)/R}
+if(!prev||map.distance(prev,w)>15)prev=w;
+const icon=L.divIcon({className:'',iconSize:[40,40],html:`<svg viewBox="0 0 100 100" width="40" height="40" style="transform:rotate(${hd}deg)"><path d="M50 8L58 20V38L94 44V55L58 52L55 74L68 79V86L50 82L32 86V79L45 74L42 52L6 55V44L42 38V20Z" fill="#d6001c" stroke="#fff" stroke-width="4"/></svg>`});
+if(!me)me=L.marker(w,{icon,interactive:false,zIndexOffset:1000}).addTo(map);else me.setLatLng(w).setIcon(icon);
+if(follow)map.setView(w,Math.max(map.getZoom(),10));
+info.textContent=`GS ${c.speed==null?'–':Math.round(c.speed*3.6)} km/h · GPS ${c.altitude==null?'–':Math.round(c.altitude*3.281)} ft · ±${Math.round(c.accuracy)} m`},
+e=>{if(e.code==1)stop();info.textContent='Kein GPS-Signal oder Standort nicht erlaubt.'},{enableHighAccuracy:true,maximumAge:2000})};
+function mount(){const t=document.querySelectorAll('.tab')[3];if(t&&el.parentNode!=t)t.append(gb,info,el,hint,warn)}
+function open(){if(tab!=3)return;mount();if(!map){map=L.map(el).setView([52.3,11.6],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',add);map.on('dragstart',()=>{follow=false});ofm()}map.invalidateSize();draw()}
 const B=build;build=()=>{B();mount();if(tab==3)open()};mount();
 document.addEventListener('click',e=>{if(e.target.closest('nav button'))open()});
 let was=0;document.addEventListener('touchstart',()=>{was=tab},{passive:true});document.addEventListener('touchend',()=>setTimeout(()=>{if(tab==3&&was!=3)open()},50));
