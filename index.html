@@ -223,7 +223,8 @@ Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: 
 ⚠️ Community-Daten, keine amtliche Karte. ICAO-Karte benutzen!|⚠️ Community data, not an official chart. Use the ICAO chart!
 ⚠️ Ohne Schlüssel keine Lufträume. ICAO-Karte benutzen!|⚠️ No airspaces without a key. Use the ICAO chart!
 ⚠️ Lufträume laden nicht. Schlüssel und Internet prüfen.|⚠️ Airspaces not loading. Check key and internet.
-openAIP-Schlüssel (für Lufträume)|openAIP key (for airspaces)
+⚠️ Community-Karte, nicht amtlich. ICAO-Karte benutzen!|⚠️ Community chart, not official. Use the ICAO chart!
+⚠️ Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!|⚠️ Chart not fully loaded. Use the ICAO chart!
 Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.|Map could not load. Reopen with internet.
 Wegpunkt entfernen|Remove waypoint
 Karte|Map
@@ -248,10 +249,8 @@ await load(texts);if(IMP.length)localStorage.setItem('ulimp_t',Date.now())}catch
 </script>
 <script>
 (()=>{if(!window.L){const m=()=>{const t=document.querySelectorAll('.tab')[3];if(t)t.textContent='Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.'};const B=build;build=()=>{B();m()};m();return}
-const box=document.createElement('label');box.textContent='openAIP-Schlüssel (für Lufträume)';const key=document.createElement('input');key.autocomplete='off';key.value=S.oaip||'';box.append(key);
-let air;const airspace=()=>{if(air){air.remove();air=null}if(map&&S.oaip)air=L.tileLayer('https://api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey='+encodeURIComponent(S.oaip),{minZoom:4,maxNativeZoom:14,maxZoom:17,attribution:'© openAIP'}).on('tileerror',()=>{warn.textContent='⚠️ Lufträume laden nicht. Schlüssel und Internet prüfen.'}).addTo(map)};
-key.onchange=()=>{S.oaip=key.value.trim();save();warn.textContent=text();airspace()};
-const text=()=>S.oaip?'⚠️ Community-Daten, keine amtliche Karte. ICAO-Karte benutzen!':'⚠️ Ohne Schlüssel keine Lufträume. ICAO-Karte benutzen!';
+const text=()=>'⚠️ Community-Karte, nicht amtlich. ICAO-Karte benutzen!';
+const ofm=()=>{const u='https://nwy-tiles-api.prod.newaydata.com/tiles/{z}/{x}/{y}';for(const x of ['.jpg?path=latest/base/latest','.png?path=latest/aero/latest'])L.tileLayer(u+x,{minZoom:7,maxNativeZoom:12,maxZoom:14,attribution:'© open flightmaps association, OFMA General Users’ License'}).on('tileerror',()=>{warn.textContent='⚠️ Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!'}).addTo(map)};
 const el=document.createElement('div');el.id='map';el.style.cssText='height:68vh;position:relative;z-index:0';
 const hint=document.createElement('p');hint.textContent='Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: entfernen.';
 const warn=document.createElement('p');warn.textContent=text();warn.style.fontWeight='600';
@@ -271,11 +270,11 @@ function add(e){const w=[e.latlng.lat,e.latlng.lng];let best=null;
 for(let i=1;i<S.r.length;i++){const a=ll(S.r[i-1].c),z=ll(S.r[i].c);if(!a||!z)continue;const line=[a,...pts(i),z];
 for(let k=1;k<line.length;k++){const x=map.distance(line[k-1],w)+map.distance(w,line[k])-map.distance(line[k-1],line[k]);if(!best||x<best.x)best={x,i,k}}}
 if(!best)return;const v=[...pts(best.i)];v.splice(best.k-1,0,w);set(best.i,v)}
-function mount(){const t=document.querySelectorAll('.tab')[3];if(t&&el.parentNode!=t)t.append(box,hint,el,warn)}
-function open(){if(tab!=3)return;mount();if(!map){map=L.map(el).setView([51,10],6);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',add);airspace()}map.invalidateSize();draw()}
+function mount(){const t=document.querySelectorAll('.tab')[3];if(t&&el.parentNode!=t)t.append(hint,el,warn)}
+function open(){if(tab!=3)return;mount();if(!map){map=L.map(el).setView([52.3,11.6],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',add);ofm()}map.invalidateSize();draw()}
 const B=build;build=()=>{B();mount();if(tab==3)open()};mount();
 document.addEventListener('click',e=>{if(e.target.closest('nav button'))open()});
-document.addEventListener('touchend',()=>setTimeout(()=>{if(tab==3)open()},50));
+let was=0;document.addEventListener('touchstart',()=>{was=tab},{passive:true});document.addEventListener('touchend',()=>setTimeout(()=>{if(tab==3&&was!=3)open()},50));
 })();
 </script>
 </body></html>
