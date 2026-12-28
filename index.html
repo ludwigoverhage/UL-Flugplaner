@@ -227,6 +227,10 @@ Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: 
 ⚠️ Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!|⚠️ Chart not fully loaded. Use the ICAO chart!
 Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.|Map could not load. Reopen with internet.
 Wegpunkt entfernen|Remove waypoint
+Flugplatz hinzufügen?|Add airfield?
+Ja, als Landung hinzufügen|Yes, add as a landing
+Nur als Wegpunkt|Waypoint only
+Abbrechen|Cancel
 📍 Meine Position zeigen|📍 Show my position
 📍 Position stoppen|📍 Stop tracking
 Kein GPS-Signal oder Standort nicht erlaubt.|No GPS signal or location not allowed.
@@ -273,7 +277,16 @@ const key=S.r.map(p=>p.c).join();if(all.length&&key!=last){last=key;map.fitBound
 function add(e){const w=[e.latlng.lat,e.latlng.lng];let best=null;
 for(let i=1;i<S.r.length;i++){const a=ll(S.r[i-1].c),z=ll(S.r[i].c);if(!a||!z)continue;const line=[a,...pts(i),z];
 for(let k=1;k<line.length;k++){const x=map.distance(line[k-1],w)+map.distance(w,line[k])-map.distance(line[k-1],line[k]);if(!best||x<best.x)best={x,i,k}}}
-if(!best)return;const v=[...pts(best.i)];v.splice(best.k-1,0,w);set(best.i,v)}
+const wp=()=>{if(!best)return;const v=[...pts(best.i)];v.splice(best.k-1,0,w);set(best.i,v)};
+let near=null,nd=24;const P=map.latLngToContainerPoint(e.latlng);
+for(const a of all()){const c=ll(a.c);if(!c)continue;const d=P.distanceTo(map.latLngToContainerPoint(c));if(d<nd){nd=d;near=a}}
+if(!near||S.r.some(p=>p.c==near.c))return wp();
+const box=document.createElement('div'),q=document.createElement('p');q.textContent=near.n+': Flugplatz hinzufügen?';box.append(q);
+const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='width:100%;margin-top:4px';b.onclick=()=>{map.closePopup();f()};box.append(b)};
+if(S.r.length<6||S.r.some(p=>!p.c))btn('Ja, als Landung hinzufügen',()=>{const n={...near},free=S.r.findIndex(p=>!p.c);
+if(free>=0)S.r[free]=n;else if(best){const i=best.i,v=pts(i);n.via=v.slice(0,best.k-1);n.viaFrom=S.r[i-1].c;S.r[i].via=v.slice(best.k-1);S.r[i].viaFrom=n.c;S.r.splice(i,0,n)}else S.r.splice(-1,0,n);save();build()});
+if(best)btn('Nur als Wegpunkt',wp);btn('Abbrechen',()=>{});
+L.popup().setLatLng(e.latlng).setContent(box).openOn(map)}
 const gb=document.createElement('button');gb.textContent='📍 Meine Position zeigen';gb.style.width='100%';
 const info=document.createElement('p');info.style.fontWeight='600';
 let watch=null,me=null,prev=null,hd=0,follow=true,lock=null;
