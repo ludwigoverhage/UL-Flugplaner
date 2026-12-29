@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1f5fbf"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>UL-Flugplaner</title>
+<title>VFR-Flugplaner</title>
 <meta name="claude:search" content="Flugplaner für Ultraleichtpiloten auf einer Seite. Man trägt Route, Flugzeug, Wind und Beladung ein und erhält Kompasskurs, Flugzeit, Spritbedarf und Abflugmasse.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,13 +36,11 @@ h2{font-size:21px;color:var(--blue);margin-bottom:6px}
 label{font-size:13px;display:block}
 input,textarea{width:100%;font:600 17px Barlow,sans-serif;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--line);padding:4px 2px}
 input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--mag)}
-.freq{color:var(--mag);font-size:22px}
 .out{background:var(--hi);padding:8px;margin-top:8px;font-weight:600;white-space:pre-line}
-.chk{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}.chk input{width:22px;height:22px}
-.rw{display:block;width:180px;margin:auto}.bar{height:18px;border:2px solid var(--ink);margin-bottom:6px}.bar i{display:block;height:100%;background:var(--blue)}.pt{border:3px solid var(--ink);background:var(--paper);padding:6px 10px;display:flex;justify-content:space-between;gap:8px;font:700 21px 'Barlow Condensed',sans-serif}.pt b{color:var(--mag)}.lg{border-left:6px solid var(--mag);margin-left:20px;padding:12px}
+.rw{display:block;width:180px;margin:auto}.lg{border-left:6px solid var(--mag);margin-left:20px;padding:12px}
 .row{display:flex;gap:8px;align-items:center}.row>.g{flex:1;grid-template-columns:1fr 1fr}.row>div:last-child:not(.g){width:110px}.rw{width:110px}
 .leg{display:grid;grid-template-columns:2fr 1fr 1fr 1.4fr auto;gap:6px;margin-top:8px}.leg button{padding:4px 10px}
-.pt small,input[data-r$=".fis"]{background:var(--hi);color:var(--ink)}.pt small{display:inline-block;padding:1px 8px;margin-top:3px;font-size:15px;font-weight:600;color:var(--ink);opacity:.65;border:1px solid var(--line);-webkit-print-color-adjust:exact;print-color-adjust:exact}input[data-r$=".fis"]{padding:4px 6px}
+.pt small,input[data-r$=".fis"]{background:var(--hi);color:var(--ink)}input[data-r$=".fis"]{padding:4px 6px}
 .sug{display:flex;flex-direction:column;gap:4px;margin-top:4px}.sug:empty{display:none}.sug button{text-align:left;width:100%;min-height:40px;padding:6px 10px}
 .res{color:var(--mag);font-weight:600;font-size:14px}
 details{background:var(--paper);margin-bottom:8px;padding:0 10px}summary{font:700 20px 'Barlow Condensed',sans-serif;padding:12px 0;cursor:pointer}details[open]{padding-bottom:10px}
@@ -53,11 +51,9 @@ details{background:var(--paper);margin-bottom:8px;padding:0 10px}summary{font:70
 input,textarea,select{border:1px solid var(--line);border-radius:8px;padding:8px 10px}details{border-radius:12px}button{border-radius:8px}.out{border-radius:8px}
 .apt{border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:12px;padding:12px}
 .apt strong{display:block;font:700 22px/1.15 'Barlow Condensed',sans-serif}.apt .sub,.apt a{font-size:14px}.apt a{color:var(--blue)}
-.fq{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.fq div{background:var(--hi);border-radius:8px;padding:6px 10px}
-.fq small{display:block;font-size:12px}.fq b{font:700 24px/1.2 'Barlow Condensed',sans-serif;color:var(--blue)}.fq .fis b{color:var(--ink);opacity:.7}
 .apt button{width:100%}.lg{border-left-width:3px;padding:10px 12px}.lg small{opacity:.75}.le{border-bottom:1px solid var(--line);padding:4px 0 14px}
 .say{margin:6px 0;padding:8px 10px;background:var(--hi);border-radius:8px;font-weight:600}.say small{display:block;font-weight:400;font-size:12px}.say.er{background:none;border:1px solid var(--line);margin-left:20px;font-weight:400}textarea{width:100%}
-.apt{background:var(--hi)}.fq div{background:var(--paper)}.apt a{display:inline-block;margin-top:4px}
+.apt{background:var(--hi)}.apt a{display:inline-block;margin-top:4px}
 .rwy{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rwy small{width:100%;font-size:12px}
 .apt .rwy button{width:auto;flex:1;max-width:140px;font:700 32px/1 'Barlow Condensed',sans-serif;padding:12px;border:2px solid var(--ink);background:var(--paper)}
 .apt .rwy button.sel{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -69,20 +65,40 @@ details.apt{background:var(--paper);border:0;border-radius:12px;padding:0 12px;m
 .apt .sub{display:block;font-size:13px;opacity:.75}.apt p.sub{opacity:1}.apt p strong{display:inline;font-size:18px}
 .lg{border-left:3px solid var(--line);margin-left:20px;padding:8px 14px}
 .lg .kpi{margin:0;gap:10px}.lg .kpi .badge,.lg .kpi .badge.t{background:none;color:var(--ink);padding:0;font-size:24px}
-.lg .pt{border:0;background:none;padding:4px 0;font-size:16px}
 .apt .pi{display:block;font:700 20px/1.3 'Barlow Condensed',sans-serif}.apt .pi.sel{color:var(--blue)}
-.lg .pt{display:block;width:65%;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin:8px 0;font:700 18px/1.25 'Barlow Condensed',sans-serif}
-.lg .pt small{display:block;background:none;border:0;padding:0;margin:0;font:400 12px Barlow,sans-serif;opacity:.7}
 .apt{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:12px;padding:12px}
 .apt .hd{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .apt .hd>b{font:700 24px 'Barlow Condensed',sans-serif;color:var(--blue);text-align:right;white-space:nowrap}
 .apt p{margin:8px 0}.apt .rwy button{font-size:24px;padding:8px;max-width:100px}
 .apt button[data-log].hit{background:var(--blue);border-color:var(--blue);color:#fff}
-.lg .pt{position:relative;margin-left:-37px}
+.apt .hd{align-items:flex-start}.apt .fr{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.apt .fr b{font:700 24px 'Barlow Condensed',sans-serif;color:var(--blue)}.apt .fr small{font-size:12px;opacity:.7}
+.apt .rwy{margin:6px 0}.apt .rwy button{flex:0 0 64px;min-height:40px;font-size:22px;padding:6px}
+header{gap:8px;align-items:center}h1{white-space:nowrap;font-size:clamp(20px,7.4vw,30px)}#clock{white-space:pre;font-size:clamp(15px,4.8vw,20px);line-height:1.15;text-align:right;flex:none}
+.apt .fr a{font-size:13px;color:var(--blue)}.lg{position:relative}
+.lg .kpi .badge.t{font-variant-numeric:tabular-nums}.lg .kpi .badge.t.akt{color:var(--blue)}
+@media(prefers-color-scheme:dark){}
+.lg{border:0;margin:0 0 0 18px;padding:0}.sg{position:relative;border-left:4px solid var(--line);padding:10px 0 10px 22px;min-height:64px}
+.lg .kpi{margin-bottom:4px}.wpn{display:flex;align-items:center;gap:12px;margin-left:-9px;height:34px;font:700 19px 'Barlow Condensed',sans-serif}.wpn small{font:400 12px Barlow,sans-serif;margin-left:4px}
+.wpn i{flex:none;width:22px;height:22px;border-radius:50%;border:4px solid var(--ink);background:var(--paper);font:700 13px/14px sans-serif;text-align:center;color:#fff}
+.wpn.done i,.lg[data-ff] .wpn i{background:#19a34a;border-color:#19a34a}.wpn.done i::after,.lg[data-ff] .wpn i::after{content:'✓'}
+.sg.done,.lg[data-ff] .sg{border-color:#19a34a}.sg.done>*{opacity:.6}.fuell{position:absolute;left:-4px;top:0;width:4px;background:#19a34a}.fz{position:absolute;left:-14px;width:24px;height:24px;z-index:2}
+.apt:has(+.lg.akt),.apt:has(+.lg[data-ff]),.lg[data-ff]+.apt{border-left-color:#19a34a}
+#ckp{display:none}#ckp.an{display:block;position:sticky;top:env(safe-area-inset-top,0);z-index:50;background:#17181a;color:#fff;border:1px solid #45474d;border-radius:0 0 14px 14px;padding:10px 14px;margin-bottom:12px;font-size:15px}
+.cz{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.cz>span:last-child{flex:none}.cn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cs{color:#c3c6cd;font-size:13px}
+.cg{font:700 46px/1.05 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.cw{color:#ffc266;font-weight:600;margin-top:4px}.cu{border-top:1px solid #45474d;margin-top:8px;padding-top:7px}.cu b{font-variant-numeric:tabular-nums}
+.ic{width:17px;height:17px;vertical-align:-3px;margin-right:6px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}#ckp .cu .ic,#ckp .cu+.cz .ic{stroke:#9fc0f5}nav .ic{width:20px;height:20px;margin:0;vertical-align:middle}.fr .ic{width:14px;height:14px;margin-right:4px;vertical-align:-2px}.tr{margin-left:12px}.tr .ic{margin-right:4px}
+.pz{padding:10px 0;border-top:1px solid var(--line)}h2+.pz{border-top:0;padding-top:0}.pk{display:flex;align-items:center;gap:12px}.pk>i{flex:none;width:14px;height:14px;border-radius:50%;border:4px solid var(--ink)}.pk>div{flex:1;min-width:0}
+.pn{font:700 20px/1.2 'Barlow Condensed',sans-serif}.pk .pn{display:block}.ps{font-size:14px}.ps b{color:var(--blue)}.ps em{font-style:normal;font-weight:600;color:#b45309}.pk button{flex:none;width:44px;padding:0}.pk .ic{margin:0;width:19px;height:19px}
+.pz .g{margin-top:10px}.zw{margin-top:12px}.g3{grid-template-columns:repeat(3,1fr);margin-top:10px}.rot{color:#b42318}.blau{background:#1f5fbf;border-color:#1f5fbf;color:#fff}.ln{display:flex;gap:8px;margin-top:8px}.ln button{font-size:13px;min-height:40px}button:disabled{opacity:.35}
+.g label,.g3 label{min-width:0}input,select{min-width:0;min-height:42px}#stat{width:100%;margin:0;text-align:left;font-size:16px;white-space:normal;border-top:0;border-right:0;border-bottom:0}.fuss{display:none}.t5 .fuss{display:block}
+.mb{margin:0 0 12px}h2.cz small{font:600 14px Barlow,sans-serif;color:var(--ink)}.wahl{background:var(--ink);color:var(--paper)}.le .ln button{flex:1;padding:8px 4px}.le:first-child{padding-top:0}mark{background:var(--blue);color:#fff;border-radius:6px;padding:2px 8px;font:600 13px Barlow,sans-serif}
+#zt{display:none}#zt.an{display:flex;flex-wrap:wrap;gap:8px;position:sticky;bottom:calc(60px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--bg);padding:8px 0;margin-top:8px}#zb{flex:1 1 60%;min-height:60px;font-size:19px;background:#1f5fbf;border-color:#1f5fbf;color:#fff}#zb .ic{width:22px;height:22px;vertical-align:-5px}#zt button:not(#zb){flex:1 1 0;min-width:96px;font-size:14px}
+#zb.hit{background:#19a34a;border-color:#19a34a}#zb.frag{background:#b45309;border-color:#b45309}@media(min-width:660px){#zt.an{bottom:0}}
 </style></head><body><main>
-<header><h1>UL-Flugplaner</h1><div id="clock"></div></header>
+<header><h1>VFR-Flugplaner</h1><div id="clock"></div></header>
 <div id="app"></div>
-<p style="text-align:center;font-size:12px">© 2026 Ludwig Overhage, alle Rechte vorbehalten</p>
+<p class="fuss" style="text-align:center;font-size:12px">© 2026 Ludwig Overhage, alle Rechte vorbehalten</p>
 </main>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
@@ -93,8 +109,8 @@ const save=()=>{try{localStorage.setItem('ulplan',JSON.stringify(S))}catch(e){}}
 const BASE=[{n:'Fehmarn-Neujellingsdorf Airfield (DE-0359)',c:'54.4553, 11.1150',fq:'126.285',fis:'125.100 prüfen',rw:'11/29',info:'Gras 590 m, PPR. Frequenz laut Betreiberseite, andere Quellen nennen 122.050.'},
 {n:'Stechow-Ferchesar (EDUA)',c:'52.6506, 12.4878',fq:'133.585',fis:'132.650',rw:'04/22',info:'Gras 690×40 m, PPR.'},
 {n:'Bienenfarm (EDOI)',c:'52.6617, 12.7462',fq:'134.990',fis:'132.650',rw:'12/30',info:'Gras 860×40 m, Platzrunde NE 900 ft, Höhe 100 ft. Paulinenaue in Verlängerung der 30 umfliegen.'},
-{n:'Magdeburg (EDBM)',c:'52.0737, 11.6265',fq:'119.305',tel:'+49 391 6259910',fis:'132.650',rw:'09/27',info:'Asphalt (Länge je nach Quelle 875 oder 1000 m) und Gras 700 m, Platzrunde S 1200 ft, Höhe 268 ft. PPR vorher klären.'},
-{n:'Braunschweig-Wolfsburg (EDVE)',c:'52.3192, 10.5561',fq:'120.055',tel:'0531 3544030',fis:'132.650',rw:'08/26',info:'Tower 120.055, ATIS 134.455, Asphalt 2300 m, Höhe 295 ft. Kontrollzone mit Pflichtmeldepunkten, UL nur PPR.'}];
+{n:'Magdeburg (EDBM)',c:'52.0737, 11.6265',fq:'119.305',ft:'Info',tel:'+49 391 6259910',fis:'132.650',rw:'09/27',info:'Asphalt (Länge je nach Quelle 875 oder 1000 m) und Gras 700 m, Platzrunde S 1200 ft, Höhe 268 ft. PPR vorher klären.'},
+{n:'Braunschweig-Wolfsburg (EDVE)',c:'52.3192, 10.5561',fq:'120.055',ft:'Turm',tel:'0531 3544030',fis:'132.650',rw:'08/26',info:'Tower 120.055, ATIS 134.455, Asphalt 2300 m, Höhe 295 ft. Kontrollzone mit Pflichtmeldepunkten, UL nur PPR.'}];
 let IMP=[];try{IMP=JSON.parse(localStorage.getItem('ulimp'))||[]}catch(e){}
 const icao=a=>(a.n.match(/\(([A-Z0-9]{4})\)/i)||[])[1]?.toUpperCase(),nk=a=>a.n.toLowerCase().replace(/\(.*?\)|flugplatz|flughafen|airfield|airport/g,'').replace(/[^a-z0-9äöüß]/g,'');
 const all=()=>{const L=[],M=new Map();for(const a of [...IMP,...BASE,...Object.values(S.db).map(({n,c,fq,fis,rw,tel})=>({n,c,fq,fis,rw,tel}))]){const K=[icao(a)&&'i'+icao(a),'n'+nk(a),a.c&&'c'+a.c].filter(Boolean),v=Object.fromEntries(Object.entries(a).filter(e=>e[1]));let x=K.map(k=>M.get(k)).find(Boolean);
@@ -103,131 +119,182 @@ function suggest(i,q){const w=q.toUpperCase().split(/\s+/).filter(Boolean);$('#s
 async function load(files){const msg=$('#msg')||{};try{const T={};for(const file of files){const d=await new Promise((ok,no)=>Papa.parse(file,{header:true,skipEmptyLines:true,complete:r=>ok(r.data),error:no})),x=d[0]||{};T['latitude_deg'in x?'a':'le_ident'in x?'r':'f']=d}
 if(!T.a||!T.r||!T.f){msg.textContent='Bitte alle drei Dateien zusammen auswählen.';return}
 const by=l=>l.reduce((m,x)=>((m[x.airport_ident]??=[]).push(x),m),{}),r=by(T.r),q=by(T.f);
-IMP=T.a.filter(a=>['DE','AT','CH'].includes(a.iso_country)&&/airport/.test(a.type)).map(a=>{const rw=(r[a.ident]||[]).filter(x=>x.closed!='1'),fr=q[a.ident]||[];const isF=x=>/FIS|LANGEN|BREMEN INF|(MUNICH|MÜNCHEN) INF/i.test(x.type+' '+(x.description||''))||(+x.frequency_mhz).toFixed(3)=='132.650',fs=a=>a.slice(0,2).map(x=>(+x.frequency_mhz).toFixed(3)).join(' / ');return{n:`${a.name} (${a.ident})`,c:(+a.latitude_deg).toFixed(4)+', '+(+a.longitude_deg).toFixed(4),fq:fs(fr.filter(x=>!isF(x))),fis:fs(fr.filter(isF).slice(0,1)),rw:rw.map(x=>x.le_ident+'/'+x.he_ident).join(' '),info:rw.map(x=>`${Math.round(x.length_ft*.3048)||'?'} m ${x.surface}`).join(', ')+` · Höhe ${a.elevation_ft||'?'} ft · Quelle OurAirports, prüfen!`}});
+IMP=T.a.filter(a=>['DE','AT','CH'].includes(a.iso_country)&&/airport/.test(a.type)).map(a=>{const rw=(r[a.ident]||[]).filter(x=>x.closed!='1'),fr=q[a.ident]||[];const isF=x=>/FIS|LANGEN|BREMEN INF|(MUNICH|MÜNCHEN) INF/i.test(x.type+' '+(x.description||''))||(+x.frequency_mhz).toFixed(3)=='132.650',fs=a=>a.slice(0,2).map(x=>(+x.frequency_mhz).toFixed(3)).join(' / ');return{n:`${a.name} (${a.ident})`,c:(+a.latitude_deg).toFixed(4)+', '+(+a.longitude_deg).toFixed(4),fq:fs(fr.filter(x=>!isF(x))),fis:fs(fr.filter(isF).slice(0,1)),rw:rw.map(x=>x.le_ident+'/'+x.he_ident).join(' '),ft:fr.some(x=>/TWR|TOWER/i.test(x.type))?'Turm':fr.some(x=>/AFIS/i.test(x.type))?'Info':'Radio',info:rw.map(x=>`${Math.round(x.length_ft*.3048)||'?'} m ${x.surface}`).join(', ')+` · Höhe ${a.elevation_ft||'?'} ft · Quelle OurAirports, prüfen!`}});
 localStorage.setItem('ulimp',JSON.stringify(IMP));msg.textContent=IMP.length+' Plätze geladen.'}catch(e){msg.textContent='Laden oder Speichern hat nicht geklappt.'}}
 const $=s=>document.querySelector(s),R=Math.PI/180;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const ic=d=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,UHR=ic('<path d="M6 3h12M6 21h12M7.5 3v3.5c0 2.6 4.5 3.7 4.5 5.5s-4.5 2.9-4.5 5.5V21M16.5 3v3.5c0 2.6-4.5 3.7-4.5 5.5s4.5 2.9 4.5 5.5V21"/>'),TANK=ic('<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.5 21h13M7 7h4v4H7zM14 12h2a2 2 0 0 1 2 2v3a1.75 1.75 0 0 0 3.5 0V9L18 5.5"/>'),
+WA=ic('<path d="M12 3.5 22 20.5H2zM12 10v5M12 17.8v.1"/>'),STOPP=ic('<circle cx="12" cy="14" r="7.5"/><path d="M12 14v-4M9.5 2.5h5M12 2.5v4M18 6.5l1.6 1.6"/>'),TEL=ic('<path d="M5 3.5h4l1.8 4.6-2.4 1.6a12 12 0 0 0 5.9 5.9l1.6-2.4 4.6 1.8v4a1.8 1.8 0 0 1-2 1.8A16.8 16.8 0 0 1 3.2 5.5 1.8 1.8 0 0 1 5 3.5z"/>'),
+PIN=ic('<path d="M12 21.5s7-6.6 7-12a7 7 0 0 0-14 0c0 5.4 7 12 7 12z"/><circle cx="12" cy="9.5" r="2.5"/>'),NOT=ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.8"/><path d="m5.6 5.6 3.7 3.7m5.4 5.4 3.7 3.7m0-12.8-3.7 3.7m-5.4 5.4-3.7 3.7"/>'),
+RAD=ic('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.8"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3M5.1 5.1l2.1 2.1M16.8 16.8l2.1 2.1M18.9 5.1l-2.1 2.1M7.2 16.8l-2.1 2.1"/>');
 const num=k=>parseFloat(String(S.v[k]??'').replace(',','.'))||0;
 const f=([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(S.v[k])}"></label>`;
 const card=(t,b)=>`<div class="card"><h2>${t}</h2>${b}</div>`;
 const grid=a=>'<div class="g">'+a.map(f).join('')+'</div>';
-function renderLog(){const L=S.log??=[];let s=null,min=0,n=0;const q=t=>t.split(':')[0]*60+ +t.split(':')[1];
-for(const x of L){if(x.x)continue;if(x.k!='S')n++;if(x.k=='S')s=x;else if(x.k=='L'&&s&&s.d==x.d&&x.t&&s.t){min+=(q(x.t)-q(s.t)+1440)%1440;s=null}}
-$('#log').innerHTML=card('Flugnachbereitung',(L.length?L.map((x,i)=>`<div class="le"><p style="${x.x?'text-decoration:line-through;opacity:.6':''}"><b>${esc(x.n)}</b> · ${x.t} UTC · ${esc(x.d)}${x.x?' · gelöscht':''}</p><input type="time" data-lt="${i}" value="${x.t}" aria-label="Uhrzeit"><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px">${[['S','Start'],['T','Touch & Go'],['L','Landung']].map(([k,l])=>`<button style="flex:1${x.k==k?';background:var(--ink);color:var(--paper)':''}" data-kind="${i},${k}">${l}</button>`).join('')}${x.x?`<button data-undo="${i}">Zurückholen</button>`:''}<button data-rm="${i}" ${x.x?`data-at="${x.x}"`:''}>${x.x?'Endgültig löschen':'Löschen'}</button></div></div>`).join(''):'<p>Noch nichts notiert. Tippe im Tab „Flug“ auf „⏱ Zeit notieren“.</p>')+`<div class="out">Landungen (inkl. Touch &amp; Go): ${n}\nFlugzeit: ${Math.floor(min/60)}:${String(min%60).padStart(2,'0')} h</div>`);countdown();if($('#plan'))calc()}
+let LEDIT=null;
+const hmin=ms=>{const m=Math.round(ms/6e4);return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+// Einträge zu Flügen zusammenfassen: Start, Touch & Go, Landung
+function fluege(){const F=[];let c=null;(S.log||[]).forEach((x,i)=>{if(x.x)return;const d=c?LT(x)-LT(c.s):-1;
+if(x.k=='S'){c={e:[i],s:x,t:0};F.push(c)}else if(c&&d>=0&&d<864e5){c.e.push(i);if(x.k=='L'){c.l=x;c=null}else c.t++}else F.push({e:[i],l:x.k=='L'?x:null,t:x.k=='T'?1:0,solo:x})});
+return F.map(f=>({...f,z:LT(f.s||f.solo),dauer:f.s&&f.l?LT(f.l)-LT(f.s):0,ld:f.t+(f.l?1:0)}))}
+function renderLog(){const L=S.log??=[],FL=fluege(),sum=a=>`${(n=>n+(n==1?' <span>Landung</span>':' <span>Landungen</span>'))(a.reduce((s,f)=>s+f.ld,0))} · ${hmin(a.reduce((s,f)=>s+f.dauer,0))} h`;
+const ein=i=>{const x=L[i];return`<div class="le"><div class="g"><label>Platz<input data-ln="${i}" value="${esc(x.n)}"></label><label>Uhrzeit UTC<input type="time" data-lt="${i}" value="${x.t}"></label></div><div class="ln">${[['S','Start'],['T','Touch & Go'],['L','Landung']].map(([k,l])=>`<button class="${x.k==k?'wahl':''}" data-kind="${i},${k}">${l}</button>`).join('')}<button class="rot" data-rm="${i}">Löschen</button></div></div>`};
+const zeile=f=>{const z=x=>x?x.t:'?',von=f.s?KN(f.s.n):'?',nach=f.l?KN(f.l.n):'?';
+if(LEDIT!==null&&f.e.includes(LEDIT))return`<div class="pz">${f.e.map(ein).join('')}<button data-le="" class="blau" style="width:100%">Fertig</button></div>`;
+return`<div class="pz pk"><div><b class="pn" data-raw>${f.solo&&!f.l?KN(f.solo.n):von+' → '+nach}</b><span class="ps">${f.solo?f.solo.t:z(f.s)+'–'+z(f.l)} UTC${f.t?` · ${f.t}× Touch & Go`:''}${f.s&&!f.l?' · <em>Landung fehlt</em>':f.solo?' · <em>Start fehlt</em>':''}</span></div>${f.dauer?`<b class="pn">${hmin(f.dauer)}</b>`:''}<button data-le="${f.e[0]}" aria-label="Bearbeiten">${STIFT}</button></div>`};
+const tage=new Map();[...FL].sort((a,b)=>b.z-a.z).forEach(f=>{const d=(f.s||f.solo).d;tage.has(d)?tage.get(d).push(f):tage.set(d,[f])});
+const weg=L.map((x,i)=>x.x?`<div class="pz pk"><div><b class="pn" data-raw style="text-decoration:line-through">${KN(x.n)}</b><span class="ps">${x.t} UTC · ${esc(x.d)}</span></div></div><div class="ln"><button data-undo="${i}">Zurückholen</button><button data-rm="${i}" data-at="${x.x}">Endgültig löschen</button></div>`:'').join('');
+const neu=FL.length-(S.bk||0);
+$('#log').innerHTML=(neu>=5?`<div class="out warn mb">${neu} <span>Flüge seit der letzten Sicherung</span><div class="ln"><button data-exp="1">Sicherung speichern</button></div></div>`:'')
++(FL.length?`<div class="out mb"><span>Gesamt</span>: ${sum(FL)}</div>`:'')+([...tage].map(([d,f])=>`<div class="card"><h2 class="cz"><span>${esc(d)}</span><small>${sum(f)}</small></h2>${f.map(zeile).join('')}</div>`).join('')||card('Flugnachbereitung','<p>Noch nichts notiert. Tippe im Tab „Flug“ unten auf den großen Knopf.</p>'))+(weg?card('Gelöscht',weg):'');countdown();if($('#plan'))calc()}
 let cdTimer=null;function countdown(){const els=document.querySelectorAll('[data-at]');let active=false;els.forEach(b=>{const s=Math.ceil((5000-(Date.now()-b.dataset.at))/1000),t='Endgültig löschen'+(s>0?' ('+s+')':'');if(b.textContent!=t)b.textContent=t;b.disabled=s>0;b.style.opacity=s>0?.5:1;if(s>0)active=true});if(active&&!cdTimer)cdTimer=setInterval(countdown,250);else if(!active&&cdTimer){clearInterval(cdTimer);cdTimer=null}}
 const on=k=>k!='alt'||!!(S.on?.alt||S.a?.n),P=i=>i=='A'?(S.a??={}):S.r[i];
 const fields=(p,i)=>'<div class="g">'+[['n','Platz / ICAO'],['c','Position (50.11, 8.68)'],['fq','Frequenz'],['fis','FIS'],['rw','Piste'],['tel','PPR / Telefon']].map(([k,l])=>`<label${k=='n'?' style="grid-column:1/-1"':''}>${l}<input data-r="${i}.${k}" autocomplete="off" value="${esc(p[k])}">${k=='n'?`<div id="s${i}" class="sug"></div>`:''}</label>`).join('')+`</div><div class="res">${esc(p.info)}</div>`;
 function sunset(la,lo,date){const n=Math.round(new Date(date+'T12:00Z')/864e5+2440587.5-2451545),J=n-lo/R/360,M=(357.5291+.98560028*J)%360*R,l=(M/R+1.9148*Math.sin(M)+.02*Math.sin(2*M)+282.9372)*R,tr=2451545+J+.0053*Math.sin(M)-.0069*Math.sin(2*l),dec=Math.asin(Math.sin(l)*Math.sin(23.4397*R));
 return[-.833,-6].map(a=>new Date((tr+Math.acos((Math.sin(a*R)-Math.sin(la)*Math.sin(dec))/(Math.cos(la)*Math.cos(dec)))/R/360-2440587.5)*864e5))}
 let armed=0;
-let tab=0;const show=()=>{for(const q of ['.tab','nav button'])document.querySelectorAll(q).forEach((e,i)=>e.classList.toggle('on',i==tab))};
-const F=()=>S.unit=='kt'?1.852:1,U=()=>S.unit=='kt'?'kt':'km/h',PK=['reg','tas','ff','dev','me','mtom'];
+let tab=0;const show=()=>{for(const q of ['.tab','nav button'])document.querySelectorAll(q).forEach((e,i)=>e.classList.toggle('on',i==tab));document.body?.classList.toggle('t5',tab==5);SCR=''};
+const F=()=>S.unit=='kt'?1.852:1,U=()=>S.unit=='kt'?'kt':'km/h',PK=['reg','tas','ff','zus','dev','me','mtom'];
 if(!S.planes){S.planes=[Object.fromEntries(PK.map(k=>[k,S.v[k]||'']))];S.pi=0;S.unit='kmh';for(const p of S.r)if(p.w&&/^\d+\s*\/\s*\d+$/.test(p.w)){const[d,s]=p.w.split('/');p.w=d.trim()+'/'+Math.round(s*1.852)}save()}
-function unit(u){if(u==S.unit)return;const f=u=='kt'?1/1.852:1.852,c=v=>v?String(Math.round(parseFloat(String(v).replace(',','.'))*f)):v;
-S.unit=u;S.v.tas=c(S.v.tas);S.v.ws=c(S.v.ws);for(const a of S.planes)a.tas=c(a.tas);for(const p of S.r){const m=String(p.w||'').match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);if(m)p.w=m[1]+'/'+c(m[2])}save();build()}
+function unit(u){if(u==S.unit)return;const f=u=='kt'?1/1.852:1.852,c=v=>v?String(Math.round(parseFloat(String(v).replace(',','.'))*f)):v,c1=v=>v?String(Math.round(parseFloat(String(v).replace(',','.'))*f*10)/10):v;
+S.unit=u;S.v.tas=c1(S.v.tas);S.v.ws=c(S.v.ws);for(const a of S.planes)a.tas=c1(a.tas);for(const p of S.r){const m=String(p.w||'').match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);if(m)p.w=m[1]+'/'+c(m[2])}save();build()}
 const settings=()=>card('Sprache / Language','<select data-lang="1" aria-label="Sprache / Language" style="width:100%;font-size:17px;padding:6px">'+[['de','Deutsch'],['en','English']].map(([v,l])=>`<option value="${v}" ${(S.lang||'de')==v?'selected':''}>${l}</option>`).join('')+'</select>')+card('Einheiten','<label>Geschwindigkeit (Wind, TAS, GS)<select data-unit="1" style="width:100%;font-size:17px;padding:6px">'+[['kmh','km/h'],['kt','kt']].map(([v,l])=>`<option value="${v}" ${S.unit==v?'selected':''}>${l}</option>`).join('')+'</select></label>')
-+card('Meine Flugzeuge',S.planes.map((a,i)=>'<div class="g">'+[['reg','Kennzeichen'],['tas','TAS '+U()],['ff','Verbrauch l/h'],['dev','Deviation °'],['me','Leergewicht kg'],['mtom','MTOW kg']].map(([k,l])=>`<label>${l}<input data-pl="${i}.${k}" value="${esc(a[k])}"></label>`).join('')+'</div>'+(S.planes.length>1?`<p><button data-pdel="${i}">Flugzeug löschen</button></p>`:'')).join('<hr>')+'<p><button data-padd="1">+ Flugzeug hinzufügen</button></p>');
++card('Meine Flugzeuge',S.planes.map((a,i)=>'<div class="g">'+[['reg','Kennzeichen'],['tas','TAS '+U()],['ff','Verbrauch l/h'],['zus','Rollen + Steigen, l je Start'],['dev','Deviation °'],['me','Leergewicht kg'],['mtom','MTOW kg']].map(([k,l])=>`<label>${l}<input data-pl="${i}.${k}" value="${esc(a[k])}"></label>`).join('')+'</div>'+(S.planes.length>1?`<p><button data-pdel="${i}">Flugzeug löschen</button></p>`:'')).join('<hr>')+'<p><button data-padd="1">+ Flugzeug hinzufügen</button></p>');
 const backup=()=>card('Datensicherung','<p>Flugzeuge, Plätze, Route und Log als Datei sichern.</p><button data-exp="1" style="width:100%">Sicherung speichern</button><label style="margin-top:10px">Sicherung laden<input type="file" data-imp="1" accept=".json,application/json"></label>');
-document.addEventListener('click',e=>{if(!e.target.closest('[data-exp]'))return;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='ulplan-sicherung-'+new Date().toLocaleDateString('sv-SE')+'.json';a.click()});
+document.addEventListener('click',e=>{if(!e.target.closest('[data-exp]'))return;S.bk=fluege().length;save();setTimeout(renderLog,500);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='ulplan-sicherung-'+new Date().toLocaleDateString('sv-SE')+'.json';a.click()});
 document.addEventListener('change',async e=>{if(!e.target.dataset.imp||!e.target.files[0])return;try{const o=JSON.parse(await e.target.files[0].text());if(!o.v||!Array.isArray(o.r)||!o.db)throw 0;if(confirm('Aktuelle Daten durch die Sicherung ersetzen?')){localStorage.setItem('ulplan',JSON.stringify(o));location.reload()}}catch(x){alert('Das ist keine gültige Sicherung.')}});
 const pw=s=>{s=String(s||'').toUpperCase();const m=s.match(/\b(\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/)||s.match(/^\s*(\d{1,3})\s*\/\s*(\d+)\s*$/);return m&&[+m[1],m[2]*(m[3]=='MPS'?3.6:m[3]=='KT'?1.852:F())]};
+const wc=w=>w[0]+', '+w[1];
 let DEP=[];
-let ETA=[];
+const LD=d=>(d||new Date()).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}),LT=x=>{const m=String(x.d).match(/(\d+)\.(\d+)\.(\d{4})/);return m&&x.t?Date.parse(`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${x.t}:00Z`):0};
+const flog=()=>S.v.date>new Date().toLocaleDateString('sv-SE')?[]:(S.log||[]).filter(x=>!x.x&&LT(x)&&new Date(LT(x)).toISOString().slice(0,10)==new Date().toISOString().slice(0,10)&&LT(x)>=(S.t0||0));
+const usePlane=()=>{for(const k of PK)S.v[k]=S.planes[S.pi]?.[k]||''};
+const setW=(i,v)=>{const e=$(`[data-r="${i}.w"]`);if(e&&e!==document.activeElement)e.value=v};
+function windCheck(){S.r.forEach((p,i)=>{if(!p.w)return;const a=i&&S.r[i-1].c,k=a&&p.c&&pos(a)&&pos(p.c)?a+'>'+p.c:'';if(!p.wf)p.wf=k;else if(p.wf!=k){p.w='';p.wf='';p.auto=false;setW(i,'')}})}
+let ETA=[],ACT=null,LIVE=null,REST=null,WARN=[];
 function funk(){const box=$('#funk');if(!box)return;
 const AB={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-Ray',Y:'Yankee',Z:'Zulu'};
 const reg=String(S.v.reg||'').toUpperCase().replace(/[^A-Z0-9]/g,''),sp=s=>[...s].map(c=>AB[c]||c).join(' '),me=reg.length>3?sp(reg):'D-M___',ku=reg.length>3?sp(reg[0]+reg.slice(-2)):'D-__';
 const nm=p=>esc(String(p.n||'___').replace(/\(.*?\)|Flugplatz|Flughafen|Airfield|Airport/g,'').trim()),alt=S.v.alt?esc(S.v.alt)+' Fuß':'___ Fuß';
 const Z=['null','eins','zwo','drei','vier','fünf','sechs','sieben','acht','neun'],pi=p=>p.rwa?[...p.rwa].map(c=>Z[c]||({L:'links',R:'rechts',C:'Mitte'})[c]).join(' '):'___';
-const du=t=>`<p class="say"><small>Du</small>${t}</p>`,er=t=>`<p class="say er"><small>Antwort (Beispiel)</small>${t}</p>`,sec=(k,t,b)=>`<details data-ap="${k}" ${OPEN.has(k)?'open':''}><summary>${t}</summary>${b}</details>`;
-const typ=p=>p.ft||(/Kontrollzone/.test(p.info||'')?'Turm':'Radio'),wahl=(p,i)=>'<div style="display:flex;gap:6px">'+['Radio','Info','Turm'].map(t=>`<button style="flex:1${typ(p)==t?';background:var(--blue);color:#fff':''}" data-ft="${i},${t}">${t}</button>`).join('')+'</div>';
+const du=t=>`<p class="say"><small>Du</small>${t}</p>`,er=t=>`<p class="say er"><small>Antwort (Beispiel)</small>${t}</p>`,sec=(k,t,b)=>`<details data-ap="${k}" ${OPEN.has(k)?'open':''}><summary>${t}${k==FK?' <mark>jetzt</mark>':''}</summary>${b}</details>`;
+const typ=p=>p.ft||(/Kontrollzone/.test(p.info||'')?'Turm':'Radio'),wahl=(p,i)=>'<details><summary style="font-size:13px;font-weight:400">Anderes Rufzeichen?</summary><div style="display:flex;gap:6px">'+['Radio','Info','Turm'].map(t=>`<button style="flex:1${typ(p)==t?';background:var(--blue);color:#fff':''}" data-ft="${i},${t}">${t}</button>`).join('')+'</div></details>';
 const dir=(a,b)=>{const x=pos(a),y=pos(b);if(!x||!y)return'___';const d=y[1]-x[1],w=Math.atan2(Math.sin(d)*Math.cos(y[0]),Math.cos(x[0])*Math.sin(y[0])-Math.sin(x[0])*Math.cos(y[0])*Math.cos(d))/R;return['nördlich','nordöstlich','östlich','südöstlich','südlich','südwestlich','westlich','nordwestlich'][Math.round((w+360)/45)%8]};
 const weg=num('tas')?Math.round(num('tas')*5/60)+(S.unit=='kt'?' Meilen':' Kilometer'):'___';
-let o='';S.r.forEach((p,i)=>{if(!i)return;const q=S.r[i-1],v=p.viaFrom==q.c&&p.via||[],from=v.length?v[v.length-1].join(', '):q.c,out=v.length?v[0].join(', '):p.c,at=ETA[i]?new Date(ETA[i]-3e5).toTimeString().slice(0,5):'';
+const jetzt=NEXT?'f'+NEXT.i+(NEXT.k=='S'?'a':'b'):'';if(jetzt!=FK){OPEN.delete(FK);if(jetzt)OPEN.add(jetzt);FK=jetzt}
+let o='';S.r.forEach((p,i)=>{if(!i)return;const q=S.r[i-1],v=p.viaFrom==q.c&&p.via||[],from=v.length?wc(v[v.length-1]):q.c,out=v.length?wc(v[0]):p.c,at=ETA[i]?new Date(ETA[i]-3e5).toTimeString().slice(0,5):'';
 const A=typ(q),an=`${nm(q)} ${A}, ${me}`,ri=dir(q.c,out),rv=ri=='___'?ri:ri+'er';
 let d=wahl(q,i-1);
 if(A=='Turm')d+=du(`${nm(q)} Turm, ${me}`)+er(`${me}, ${nm(q)} Turm`)+du(`${me}, Ultraleicht, ___ (Standort), VFR nach ${nm(p)}, Information ___, erbitte Rollen`)+er(`${ku}, rollen Sie zum Rollhalt Piste ${pi(q)}, QNH ____`)+du(`Rolle zum Rollhalt Piste ${pi(q)}, QNH ____, ${ku}`)+du(`${ku}, abflugbereit`)+er(`${ku}, Wind ___ Grad ___ Knoten, Piste ${pi(q)}, Start frei`)+du(`Piste ${pi(q)}, Start frei, ${ku}`);
 else d+=du(`${an}, Ultraleicht, ___ (Standort), VFR nach ${nm(p)}, rolle zum Rollhalt Piste ${pi(q)}`)+du(`${an}, Rollhalt Piste ${pi(q)}`)+du(`${an}, starte Piste ${pi(q)}`)+du(`${an}, verlasse ___ (Platzrundenteil) in ${rv} Richtung, ${alt}`);
-o+=sec('f'+i+'a','Abflug '+nm(q),d);
+o+=sec('f'+i+'a',`Abflug ${nm(q)} ${A}`,d);
 const B=typ(p),z=`${nm(p)} ${B}, ${me}`,rw=pi(p);let l=wahl(p,i);
-if(B=='Turm')l+='<p><b>⚠️ Einflug in die Kontrollzone nur mit Freigabe.</b></p>'+du(`${nm(p)} Turm, ${me}`)+er(`${me}, ${nm(p)} Turm`)+du(`${me}, Ultraleicht, VFR von ${nm(q)}, ___ (Meldepunkt), ${alt}, Information ___, zum Einflug in die Kontrollzone zur Landung`)+er(`${ku}, fliegen Sie in die Kontrollzone über ___ ein, Piste ${rw}, QNH ____`)+du(`Fliege in die Kontrollzone über ___ ein, Piste ${rw}, QNH ____, ${ku}`)+du(`${ku}, Endanflug`)+er(`${ku}, Wind ___ Grad ___ Knoten, Piste ${rw}, Landung frei`)+du(`Piste ${rw}, Landung frei, ${ku}`);
+if(B=='Turm')l+='<p><b>'+WA+'Einflug in die Kontrollzone nur mit Freigabe.</b></p>'+du(`${nm(p)} Turm, ${me}`)+er(`${me}, ${nm(p)} Turm`)+du(`${me}, Ultraleicht, VFR von ${nm(q)}, ___ (Meldepunkt), ${alt}, Information ___, zum Einflug in die Kontrollzone zur Landung`)+er(`${ku}, fliegen Sie in die Kontrollzone über ___ ein, Piste ${rw}, QNH ____`)+du(`Fliege in die Kontrollzone über ___ ein, Piste ${rw}, QNH ____, ${ku}`)+du(`${ku}, Endanflug`)+er(`${ku}, Wind ___ Grad ___ Knoten, Piste ${rw}, Landung frei`)+du(`Piste ${rw}, Landung frei, ${ku}`);
 else l+=du(`${z}, Ultraleicht, ${weg} ${dir(p.c,from)} des Platzes, ${alt}, zur Landung`)+(B=='Info'?er(`${me}, ${nm(p)} Info, Piste ${rw}, QNH ____`)+du(`Piste ${rw}, QNH ____, ${ku}`):er(`${me}, ${nm(p)} Radio, empfehle Piste ${rw}`))+du(`${z}, Gegenanflug Piste ${rw}`)+du(`${z}, Queranflug Piste ${rw}`)+du(`${z}, Endanflug Piste ${rw}`)+du(`${z}, Piste verlassen, rolle zum ___`);
-o+=sec('f'+i+'b',`Ankunft ${nm(p)}${at?' · ab '+at:''}`,l)});
-box.innerHTML=(o||'<p>Erst eine Route planen.</p>')+sec('fis','Langen Information (FIS)',du(`Langen Information, ${me}`)+er(`${me}, Langen Information`)+du(`${me}, Ultraleicht, VFR von ${nm(S.r[0])} nach ${nm(S.r[S.r.length-1])}, ___ (Position), ${alt}, erbitte Verkehrsinformationen`)+er(`${ku}, Squawk ____, QNH ____`)+du(`Squawk ____, QNH ____, ${ku}`)+du(`${ku}, verlasse Ihre Frequenz`))+sec('not','🆘 Notfall',du(`MAYDAY MAYDAY MAYDAY, ___ (Funkstelle), ${me}, Ultraleicht, ___ (Notlage), ___ (Absicht), ___ (Position), ___ Fuß, ___ Personen an Bord`)+du(`PAN PAN, PAN PAN, PAN PAN, ___ (Funkstelle), ${me}, ___ (Problem, Absicht, Position, Höhe)`)+'<p>Laufende Frequenz, sonst <b>121.500</b>. Squawk 7700.</p>')}
+o+=sec('f'+i+'b',`Ankunft ${nm(p)} ${B}${at?' · ab '+at:''}`,l)});
+box.innerHTML=(o||'<p>Erst eine Route planen.</p>')+sec('fis','Langen Information (FIS)',du(`Langen Information, ${me}`)+er(`${me}, Langen Information`)+du(`${me}, Ultraleicht, VFR von ${nm(S.r[0])} nach ${nm(S.r[S.r.length-1])}, ___ (Position), ${alt}, erbitte Verkehrsinformationen`)+er(`${ku}, Squawk ____, QNH ____`)+du(`Squawk ____, QNH ____, ${ku}`)+du(`${ku}, verlasse Ihre Frequenz`))+sec('not',NOT+'Notfall',du(`MAYDAY MAYDAY MAYDAY, ___ (Funkstelle), ${me}, Ultraleicht, ___ (Notlage), ___ (Absicht), ___ (Position), ___ Fuß, ___ Personen an Bord`)+du(`PAN PAN, PAN PAN, PAN PAN, ___ (Funkstelle), ${me}, ___ (Problem, Absicht, Position, Höhe)`)+'<p>Laufende Frequenz, sonst <b>121.500</b>. Squawk 7700.</p>')}
 const OPEN=new Set();
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.ap;if(k!=null)e.target.open?OPEN.add(k):OPEN.delete(k)},true);
 if(!S.utc){for(const x of S.log||[]){const m=String(x.d).match(/(\d+)\.(\d+)\.(\d{4})/);if(m&&x.t){const[H,M]=x.t.split(':');x.t=new Date(m[3],m[2]-1,m[1],H,M).toISOString().slice(11,16)}}S.utc=1;save()}
 let HIT='';
+let EDIT=null,SCR='',NEXT=null,FERTIG=null,LAGE=null,STEH=0,ZB=0,LZ=null,FK='';
+// Ein Knopf für die nächste Zeit
+function zeit(){const k=$('#zt');if(!k)return;let x='';const frisch=LZ&&Date.now()-LZ.t<12e4&&S.log.includes(LZ.x);
+if(NEXT){const nm=`<span data-raw>${KN(NEXT.n)}</span>`,letzt=NEXT.i==S.r.length-1,frag=NEXT.k=='L'&&STEH;
+x=`<button id="zb" class="${HIT?'hit':frag?'frag':''}" data-art="${NEXT.k}" data-log="${esc(NEXT.n)}">${STOPP}${Date.now()-ZB<4000?'Wirklich gelandet? Nochmal tippen':frag?`<span>Gelandet?</span> ${nm}`:`<span>${NEXT.k=='S'?'Start':'Landung'}</span> ${nm}`}</button>`
++(NEXT.k=='L'&&(!letzt||S.a?.n)?`<button data-art="${letzt?'L':'T'}" data-log="${esc(letzt?S.a.n:NEXT.n)}">${letzt?'Ausweichplatz':'Touch & Go'}</button>`:'')}
+if(frisch)x+='<button data-rev="1">Zurücknehmen</button>';
+if(k._t!==x){k._t=x;k.innerHTML=x;k.classList.toggle('an',!!x)}}
+const KN=n=>esc(String(n||'?').replace(/\(.*?\)|Flugplatz|Flughafen|Airfield|Airport/g,'').trim()),STIFT=ic('<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/>');
+function platz(p,i){const n=S.r.length,alt=i==='A',mitte=!alt&&i>0&&i<n-1,titel=alt?'Ausweichplatz':i==0?'Start':i==n-1?'Ziel':'Zwischenlandung',weg=alt?'data-alt="0"':`data-del="${i}"`;
+if(String(EDIT)===String(i))return`<div class="pz"><div class="cz"><b class="pn">${titel}</b><span>${alt?'':`<button data-mv="${i},-1" aria-label="Nach oben" ${i?'':'disabled'}>▲</button> <button data-mv="${i},1" aria-label="Nach unten" ${i<n-1?'':'disabled'}>▼</button>`}</span></div>${fields(p,i)}`
++(!alt&&i?'<div class="g">'+[...(mitte?[['stop','Standzeit min'],['ref','Hier nachgetankt l']]:[]),['w','Wind bis hier (270/12 '+U()+'), leer = Vorhersage']].map(([k,l])=>`<label>${l}<input data-r="${i}.${k}" value="${esc(p[k])}"></label>`).join('')+'</div>':'')
++`<div class="g zw"><button ${weg} class="rot">Entfernen</button><button data-ed="" class="blau">Fertig</button></div></div>`;
+if(!p.n)return`<div class="pz"><label>${titel}: <span>Platz / ICAO</span><input data-r="${i}.n" autocomplete="off" value="" placeholder="z. B. Bienenfarm"><div id="s${i}" class="sug"></div></label><div class="ln"><button data-ed="${i}">Von Hand eintragen</button>${alt||mitte?`<button ${weg}>Entfernen</button>`:''}</div></div>`;
+return`<div class="pz pk"><i></i><div><b class="pn" data-raw>${KN(p.n)}</b><span class="ps">${alt?'<span>Ausweichplatz</span> · ':''}${p.fq?`<b>${esc(p.fq)}</b>`:'<em>Frequenz fehlt</em>'}${p.rw?` · Piste ${esc(p.rw)}`:''}${mitte&&+p.stop?` · ${esc(p.stop)} min Pause`:''}${pos(p.c)?'':' · <em>Position fehlt</em>'}</span></div><button data-ed="${i}" aria-label="Bearbeiten">${STIFT}</button></div>`}
 function build(){
-for(const p of S.r)if(p.n){const a=all().find(a=>a.n==p.n);if(a)for(const k of ['fq','fis','tel','rw','info'])if(!p[k]&&a[k])p[k]=a[k]}
+for(const p of S.r)if(p.n){const a=all().find(a=>a.n==p.n);if(a)for(const k of ['fq','fis','tel','rw','info','ft'])if(!p[k]&&a[k])p[k]=a[k]}
 const n=S.r.length;
-$('#app').innerHTML='<nav><button data-tab="0">Planung</button><button data-tab="1">Flug</button><button data-tab="2">Log</button><button data-tab="3">Karte</button><button data-tab="4">Funk</button><button data-tab="5" aria-label="Einstellungen" style="flex:0 0 40px">⚙</button></nav><div class="tab">'+card('1 · Route',S.r.map((p,i)=>`<p><b>${i==0?'Start':i==n-1?'Ziel':'Zwischenlandung '+i}</b>${i&&i<n-1?` <button data-del="${i}">Entfernen</button>`:''} ${i?`<button data-mv="${i},-1" aria-label="Nach oben">▲</button>`:''} ${i<n-1?`<button data-mv="${i},1" aria-label="Nach unten">▼</button>`:''}</p>`+fields(p,i)+(i?'<div class="g">'+[['w','Wind bis hier (270/12 '+U()+')'],...(i<n-1?[['stop','Standzeit min']]:[])].map(([k,l])=>`<label>${l}<input data-r="${i}.${k}" value="${esc(p[k])}"></label>`).join('')+'</div>':'')).join('')+(n<6?'<p><button id="add">+ Zwischenlandung</button></p>':''))
-+(on('alt')?card('Ausweichplatz (ab Ziel)',fields(S.a??={},'A')+'<p><button data-alt="0">Ausweichplatz entfernen</button></p>'):'<p><button data-alt="1">+ Ausweichplatz</button></p>')
-+(on('sun')?card('Abflug','<div class="g">'+[['date','Datum','date'],['start','Startzeit','time']].map(([k,l,t])=>`<label>${l}<input type="${t}" data-k="${k}" value="${esc(S.v[k])}"></label>`).join('')+'</div>'):'')
-+card('2 · Flugzeug','<select data-sel="1" aria-label="Flugzeug" style="width:100%;font-size:17px;padding:6px">'+S.planes.map((a,i)=>`<option value="${i}" ${i==S.pi?'selected':''}>${esc(a.reg||'Flugzeug '+(i+1))}</option>`).join('')+'</select>'+grid([['tank','Getankt l']]))
-+card('3 · Höhe',grid([['alt','Flughöhe ft'],['var','Missweisung Ost °']])+'<details><summary>Wind von Hand (ohne Netz)</summary><label>METAR hier einfügen (Bodenwind)<input data-k="metar" value="'+esc(S.v.metar)+'"></label>'+grid([['wd','Wind aus °'],['ws','Wind '+U()]])+'</details>')+card('4 · Beladung',grid([['mp','Pilot kg'],['mx','Begleitung kg'],['mg','Gepäck kg']]))
-
-+`<p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="plan"></div>')+'</div><div class="tab"><div id="log"></div></div><div class="tab"></div><div class="tab">'+card('Funk','<p style="font-size:13px">Radio = Platz ohne Flugverkehrsdienst (nach NfL 2024-1-3240). Info und Turm nur, wenn die AIP das so ausweist.</p><div id="funk" data-raw></div>')+card('Notizen','<textarea rows="6" data-k="note" aria-label="Notizen">'+esc(S.v.note)+'</textarea>')+'</div><div class="tab">'+settings()+backup()+'</div>';
+$('#app').innerHTML='<nav><button data-tab="0">Planung</button><button data-tab="1">Flug</button><button data-tab="2">Log</button><button data-tab="3">Karte</button><button data-tab="4">Funk</button><button data-tab="5" aria-label="Einstellungen" style="flex:0 0 40px">'+RAD+'</button></nav><div class="tab">'+card('Route',S.r.map(platz).join('')+(on('alt')?platz(S.a??={},'A'):'')+`<div class="g zw">${n<6?'<button id="add">+ Zwischenlandung</button>':''}${on('alt')?'':'<button data-alt="1">+ Ausweichplatz</button>'}</div>`)
++card('Dieser Flug','<div class="g">'+[['date','Datum','date'],['start','Startzeit','time']].map(([k,l,t])=>`<label>${l}<input ${t?`type="${t}"`:''} data-k="${k}" value="${esc(S.v[k])}"></label>`).join('')+'<label>Flugzeug<select data-sel="1" style="width:100%;font:600 17px Barlow,sans-serif">'+S.planes.map((a,i)=>`<option value="${i}" ${i==S.pi?'selected':''}>${esc(a.reg||'Flugzeug '+(i+1))}</option>`).join('')+'</select></label>'+f(['alt','Flughöhe ft'])+'</div><div class="g g3">'+[['mp','Pilot kg'],['mx','Begleitung kg'],['mg','Gepäck kg']].map(f).join('')+'</div><div class="g zw">'+f(['tank','Getankt l'])+'</div>')
++`<button id="stat" data-tab="1"></button><p><button data-new="1" style="width:100%">Neuer Flug</button></p></div><div class="tab">`+card('Dein Flugplan','<div id="ckp"></div><div id="plan"></div><div id="zt"></div>')+'</div><div class="tab"><div id="log"></div></div><div class="tab"></div><div class="tab">'+card('Funk','<p style="font-size:13px">Radio = Platz ohne Flugverkehrsdienst (nach NfL 2024-1-3240). Info und Turm nur, wenn die AIP das so ausweist.</p><div id="funk" data-raw></div>')+card('Notizen','<textarea rows="6" data-k="note" aria-label="Notizen">'+esc(S.v.note)+'</textarea>')+'</div><div class="tab">'+settings()+card('Wind und Kompass',grid([['var','Missweisung Ost °']])+'<details><summary>Wind von Hand (ohne Netz)</summary><label>METAR hier einfügen (Bodenwind)<input data-k="metar" value="'+esc(S.v.metar)+'"></label>'+grid([['wd','Wind aus °'],['ws','Wind '+U()]])+'</details>')+backup()+'</div>';
 show();renderLog();
 calc()}
 const pos=s=>{const m=String(s||'').match(/^\s*(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)\s*$/);return m&&[m[1]*R,m[2]*R]};
-function calc(){
-let out='',km=0,min=0,ok=true;const tas=num('tas')*F(),ws=num('ws')*F(),wd=num('wd'),row=p=>{const i=p===S.a?'A':S.r.indexOf(p),z=(S.log||[]).filter(x=>!x.x&&x.n==(p.n||'?')&&x.d==new Date().toLocaleDateString('de-DE')).pop();
-return`<div class="apt"><div class="hd"><span><strong>${esc(p.n||'?')}</strong>${p.rw?'':'<span class="pi">Piste fehlt</span>'}<span class="sub">${z?`zuletzt ${z.t} UTC`:''}</span></span><b>${esc(p.fq||'fehlt')}</b></div>
+function calc(nurBox){
+windCheck();
+let out='',km=0,min=0,minE=0,ok=true;const DU=[0],rf=i=>Math.max(0,parseFloat(String(S.r[i]?.ref||'').replace(',','.'))||0),nach=k=>{let s=0;for(let x=1;x<k&&x<S.r.length-1;x++)s+=rf(x);return s};const tas=num('tas')*F(),ws=num('ws')*F(),wd=num('wd'),row=p=>{const i=p===S.a?'A':S.r.indexOf(p),z=flog().filter(x=>x.n==(p.n||'?')).pop();
+return`<div class="apt"><div class="hd"><span><strong>${esc(p.n||'?')}</strong>${p.rw?'':'<span class="pi">Piste fehlt</span>'}<span class="sub">${z?`zuletzt ${z.t} UTC`:''}</span></span><span class="fr"><b>${esc(p.fq||'fehlt')}</b><small>Langen Info (FIS) ${esc(p.fis||'fehlt')}</small>${p.tel?`<a href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">${TEL}${esc(p.tel)}</a>`:''}</span></div>
 ${p.rw?`<div class="rwy">${[...new Set(String(p.rw).match(/\d{2}[LRC]?/g)||[])].map(n=>`<button class="${p.rwa==n?'sel':''}" aria-pressed="${p.rwa==n}" data-rwy="${i},${n}">${n}</button>`).join('')}</div>`:''}
-<p class="sub">Langen Info (FIS) <strong>${esc(p.fis||'fehlt')}</strong>${p.tel?`<br><a href="tel:${esc(p.tel.replace(/[^+\d]/g,''))}">📞 ${esc(p.tel)}</a>`:''}</p>
-<button class="${HIT==(p.n||'?')?'hit':''}" data-log="${esc(p.n||'?')}">⏱ Zeit notieren</button></div>`};
+</div>`};
 const seg=(p,q,W=[wd,ws])=>{const[wd,ws]=W;const a=pos(p.c),b=pos(q.c);if(!a||!b||!tas)return'Position beider Plätze und TAS eintragen.';
 const dl=b[1]-a[1],d=6371*Math.acos(Math.min(1,Math.sin(a[0])*Math.sin(b[0])+Math.cos(a[0])*Math.cos(b[0])*Math.cos(dl))),tc=(Math.atan2(Math.sin(dl)*Math.cos(b[0]),Math.cos(a[0])*Math.sin(b[0])-Math.sin(a[0])*Math.cos(b[0])*Math.cos(dl))/R+360)%360,x=(wd-tc)*R,s=ws*Math.sin(x)/tas,gs=Math.abs(s)<1?tas*Math.sqrt(1-s*s)-ws*Math.cos(x):0;
-if(!(gs>0))return'Wind zu stark.';const kk=(Math.round(tc+Math.asin(s)/R-num('var')-num('dev'))+720)%360,m=d/gs*60;return{d,m,t:`<div class="kpi"><span class="badge">KK ${String(kk).padStart(3,'0')}°</span><span class="badge t">${m.toFixed(0)} min</span><span class="meta">${d.toFixed(0)} km`+(S.v.alt?` · ${esc(S.v.alt)} ft`:'')+`</span></div>`}};
-const leg=(p,q,W)=>{const v=q.viaFrom==p.c&&q.via||[];if(!v.length)return seg(p,q,W);const P=[p,...v.map(w=>({c:w.join(', ')})),q];let d=0,m=0;const t=[];
-for(let k=1;k<P.length;k++){const g=seg(P[k-1],P[k],W);if(!g.t)return g;d+=g.d;m+=g.m;t.push(g.t+(k<P.length-1?`<div class="pt"><span>📍 WP ${k}<br><small>${v[k-1].map(x=>x.toFixed(4)).join(', ')}</small></span></div>`:''))}return{d,m,t:t.join('')}};
-const iso=new Date().toLocaleDateString('sv-SE'),Q=(S.log||[]).filter(x=>!x.x&&x.t&&x.d==new Date().toLocaleDateString('de-DE')),hh=t=>new Date(t).toTimeString().slice(0,5);
+if(!(gs>0))return'Wind zu stark.';const kk=(Math.round(tc+Math.asin(s)/R-num('var')-num('dev'))+720)%360,m=d/gs*60;return{d,m,t:`<div class="sg"><div class="kpi"><span class="badge">KK ${String(kk).padStart(3,'0')}°</span><span class="badge t">${m.toFixed(0)} min</span><span class="meta">${d.toFixed(0)} km</span></div></div>`}};
+const leg=(p,q,W)=>{const v=q.viaFrom==p.c&&q.via||[];if(!v.length)return seg(p,q,W);const P=[p,...v.map(w=>({c:wc(w)})),q];let d=0,m=0;const t=[],ms=[];
+for(let k=1;k<P.length;k++){const g=seg(P[k-1],P[k],W);if(!g.t)return g;d+=g.d;m+=g.m;ms.push(g.m);t.push(g.t+(k<P.length-1?`<div class="wpn"><i></i><span data-raw>WP ${k}${v[k-1][2]?' · '+esc(v[k-1][2]):''}</span></div>`:''))}return{d,m,ms,t:t.join('')}};
+const iso=new Date().toLocaleDateString('sv-SE'),Q=flog(),hh=t=>new Date(t).toTimeString().slice(0,5);
 const parseLocal=(d,t)=>{const[Y,M,D]=d.split('-').map(Number),[h,m]=t.split(':').map(Number);return new Date(Y,M-1,D,h,m).getTime()};
 let j=0,pl=S.v.start?parseLocal(S.v.date||iso,S.v.start):0,cur=pl;DEP=[];
-const find=(k,n)=>{const q=Q.findIndex((x,a)=>a>=j&&x.k==k&&x.n==(n||'?'));if(q<0)return 0;j=q+1;return Date.parse(iso+'T'+Q[q].t+':00Z')};
-S.r.forEach((p,i)=>{if(i){const s=find('S',S.r[i-1].n),dep=s||cur,plan=pl;DEP[i]=dep;const W=pw(p.w),g=leg(S.r[i-1],p,W||undefined);if(g.t){km+=g.d;min+=g.m}else ok=false;const old=W&&Date.now()-p.wt>36e5;out+=`<div class="lg">${g.t||g}<br><small>${W?`Wind ${esc(p.w)}, Stand ${new Date(p.wt||Date.now()).toTimeString().slice(0,5)}${old?' <b>⚠️ VERALTET</b>':''}`:ws?'allgemeiner Wind':'<b>⚠️ ohne Wind gerechnet</b>'}${dep?`<br>Start ${hh(dep)}${s&&plan?` (geplant ${hh(plan)})`:''}`:''}</small></div>`;
-const m=(g.m||0)*6e4,l=find('L',p.n),stop=i<S.r.length-1?(+p.stop||0)*6e4:0;cur=(l||(dep?dep+m:0));ETA[i]=cur;if(cur)cur+=stop;if(pl)pl+=m+stop}out+=row(p);if(i&&S.ask==i+1&&i<S.r.length-1)out+=`<div class="out">Neuer Wind für ${esc(p.n)} → ${esc(S.r[i+1].n||'?')}? (270/12 oder METAR)<input data-w="${i+1}"></div>`});
-let af=0;if(on('alt')&&S.a?.n){const g=leg(S.r[S.r.length-1],S.a,pw(S.r[S.r.length-1].w)||undefined);if(g.t)af=g.m/60*num('ff');out+=`<p><b>Ausweichplatz</b></p><div class="lg">${g.t||g}${g.t?` · ${af.toFixed(1)} l`:''}</div>`+row(S.a)}
-const fuel=min/60*num('ff'),res=num('ff'),tank=num('tank'),m=num('me')+num('mp')+num('mx')+num('mg')+tank*.75,mt=num('mtom');
-let sum='';if(ok&&num('ff'))sum+=`Gesamt ${km.toFixed(0)} km, ${Math.round(min)} min\nSprit ${fuel.toFixed(1)} l + ${res.toFixed(1)} l Reserve (60 min)`+(af?` + ${af.toFixed(1)} l Ausweich`:'')+'\n'+(tank>=fuel+res+af?`Tank reicht, ${(tank-fuel-res-af).toFixed(1)} l Überschuss`:`⚠️ Es fehlen ${(fuel+res+af-tank).toFixed(1)} l`)+'\n';
-if(num('me'))sum+=`Abflugmasse ${m.toFixed(0)} kg`+(mt?(m>mt?` ⚠️ ${(m-mt).toFixed(0)} kg zu viel`:`, ${(mt-m).toFixed(0)} kg frei`):'');
+ACT=null;NEXT=null;const TZ=[],ut=t=>new Date(t).toISOString().slice(11,16),find=(k,n,alt)=>{const q=Q.findIndex((x,a)=>a>=j&&(x.k==k||x.k=='T')&&(x.n==(n||'?')||(alt&&S.a?.n&&x.n==S.a.n)));if(q<0)return 0;j=q+(k=='L'&&Q[q].k=='T'?0:1);return LT(Q[q])};
+S.r.forEach((p,i)=>{if(i){const s=find('S',S.r[i-1].n),dep=s||cur,plan=pl;DEP[i]=dep;const W=pw(p.w),g=leg(S.r[i-1],p,W||undefined);if(g.t){km+=g.d;min+=g.m}else ok=false;const l=find('L',p.n,i==S.r.length-1),old=W&&Date.now()-p.wt>36e5;if(s&&l)TZ.push([s,l]);if(!NEXT&&!l&&p.n&&S.r[i-1].n)NEXT=s?{k:'L',n:p.n,i}:{k:'S',n:S.r[i-1].n,i};out+=`<div class="lg" data-leg="${i}">${g.t?g.t.slice(0,-6):`<div class="sg">${g}<br>`}<small>${s&&l?`${ut(s)}–${ut(l)} UTC · ${hmin(l-s)} h`:W?`Wind ${esc(p.w)}, Stand ${new Date(p.wt||Date.now()).toTimeString().slice(0,5)}${old?' <b>'+WA+'VERALTET</b>':''}`:ws?'allgemeiner Wind':'<b>'+WA+'ohne Wind gerechnet</b>'}${dep&&!(s&&l)?`<br>Start ${hh(dep)}${s&&plan?` (geplant ${hh(plan)})`:''}`:''}</small></div></div>`;
+const m=(g.m||0)*6e4,stop=i<S.r.length-1?(+p.stop||0)*6e4:0;const lauf=s&&!l&&g.t&&REST&&REST.i==i&&REST.dep==s&&Date.now()-REST.t<3e4?REST:null,dauer=s&&l?Math.max(0,l-s):lauf?Math.max(0,lauf.t-s)+lauf.r*1000:m;minE+=dauer/6e4;DU[i]=dauer/6e4;if(s&&l)out=out.replace(`data-leg="${i}"`,`data-leg="${i}" data-ff`);cur=l||(lauf?lauf.t+lauf.r*1000:dep?dep+m:0);if(s&&!l&&g.t)ACT={i,dep:s,vor:DU.slice(1,i).reduce((x,y)=>x+y,0),ref:nach(i),m:g.m,ms:g.ms||[g.m],w:W||[wd,ws],tas,p:[S.r[i-1].c,...(p.viaFrom==S.r[i-1].c&&p.via||[]).map(wc),p.c],wn:(p.viaFrom==S.r[i-1].c&&p.via||[]).map(w=>w[2]||'')};ETA[i]=cur;if(cur)cur+=stop;if(pl)pl+=m+stop}out+=row(p);if(i&&S.ask==i+1&&i<S.r.length-1)out+=`<div class="out">Neuer Wind für ${esc(p.n)} → ${esc(S.r[i+1].n||'?')}? (270/12 oder METAR)<input data-w="${i+1}"></div>`});
+let af=0;if(on('alt')&&S.a?.n){const g=leg(S.r[S.r.length-1],S.a,pw(S.r[S.r.length-1].w)||undefined);if(g.t)af=g.m/60*num('ff');out+=`<p><b>Ausweichplatz</b></p><div class="lg">${g.t?g.t.slice(0,-6)+`<small>${af.toFixed(1)} l</small></div>`:`<div class="sg">${g}</div>`}</div>`+row(S.a)}
+const fuel=minE/60*num('ff'),res=num('ff'),tank=num('tank'),m=num('me')+num('mp')+num('mx')+num('mg')+tank*.75,mt=num('mtom');
+const refS=nach(S.r.length);const zg=num('zus')*(S.r.length-1);let frei=tank+refS-fuel-zg-res-af,bis=0;for(let k=1;k<S.r.length-1;k++){bis+=(DU[k]||0)/60*num('ff');if(rf(k))frei=Math.min(frei,tank+nach(k)-bis-num('zus')*k-res)}
+let sum='';if(ok&&num('ff'))sum+=`Gesamt ${km.toFixed(0)} km, ${Math.round(minE)} min${Math.abs(minE-min)>=1?` (geplant ${Math.round(min)})`:''}\nSprit ${fuel.toFixed(1)} l${zg?` + ${zg.toFixed(1)} l Rollen/Steigen`:''} + ${res.toFixed(1)} l Reserve (60 min)`+(af?` + ${af.toFixed(1)} l Ausweich`:'')+'\n'+(refS?`Nachgetankt ${refS.toFixed(1)} l\n`:'')+(frei>=0?`Tank reicht, ${frei.toFixed(1)} l Überschuss`:`${WA}Es fehlen ${(-frei).toFixed(1)} l`)+'\n';
+if(num('me')&&!num('mp'))sum+='Abflugmasse: Pilotengewicht fehlt.';else if(num('me'))sum+=`Abflugmasse ${m.toFixed(0)} kg`+(mt?(m>mt?` ${WA}${(m-mt).toFixed(0)} kg zu viel`:`, ${(mt-m).toFixed(0)} kg frei`):'');
 const calm=!ws&&S.r.slice(1).some(p=>!pw(p.w));let sw='',swCls='';if(on('sun')){const z=pos(S.r[S.r.length-1].c),ist=Q.some(x=>x.k=='S'&&x.n==S.r[0].n),miss=[];
 if(!ist){if(!S.v.date)miss.push('Datum');if(!S.v.start)miss.push('Startzeit')}if(!tas)miss.push('Geschwindigkeit');if(!miss.length&&(!z||!cur||!ok))miss.push('vollständige Route');
 if(miss.length)sw='Sonnenuntergang nicht berechenbar. Es fehlt: '+miss.join(', ');else{const arr=new Date(cur),[ss,ce]=sunset(z[0],z[1],arr.toLocaleDateString('sv-SE')),left=Math.round((ss-arr)/6e4);
-sw=`Ankunft ${hh(arr)}, Sonnenuntergang ${hh(ss)}\n`+(arr>ce?'⚠️ Ankunft nach Ende der Dämmerung, also in der Nacht!':left<0?'⚠️ Ankunft nach Sonnenuntergang!':left<30?`⚠️ Nur ${left} min Puffer.`:`${left} min Puffer.`)+(calm?'\n⚠️ ohne Wind gerechnet':'');
+sw=`Ankunft ${hh(arr)}, Sonnenuntergang ${hh(ss)}\n`+(arr>ce?WA+'Ankunft nach Ende der Dämmerung, also in der Nacht!':left<0?WA+'Ankunft nach Sonnenuntergang!':left<30?`${WA}Nur ${left} min Puffer.`:`${left} min Puffer.`)+(calm?'\n'+WA+'ohne Wind gerechnet':'');
 swCls=arr>ce||left<0?' err':left<30||calm?' warn':' ok'}}
-const sumCls=sum.includes('⚠️')?' err':calm?' warn':num('me')&&mt&&num('tank')?' ok':'';funk();$('#plan').innerHTML=out+(sum?`<div class="out${sumCls}">${sum}</div>`:'')+(sw?`<div class="out${swCls}">${sw}</div>`:'')}
-document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.pl){const[i,k]=d.pl.split('.');S.planes[i][k]=t.value;if(i==S.pi)S.v[k]=t.value;save();calc();return}if(d.w)return;if(d.k){S.v[d.k]=t.value;const w=d.k=='metar'&&t.value.toUpperCase().match(/\b(\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/);if(w){S.v.wd=w[1];S.v.ws=String(Math.round(w[2]*(w[3]=='KT'?1.852:3.6)/F()));for(const k of ['wd','ws'])$(`[data-k="${k}"]`).value=S.v[k]}}else if(d.r){const[i,k]=d.r.split('.'),p=P(i);if(k=='n'){const o=all().find(a=>a.n==p.n);if(o&&o.c==p.c&&t.value!=p.n)for(const x of ['c','fq','fis','rw','rwa','tel']){p[x]='';const el=$(`[data-r="${i}.${x}"]`);if(el)el.value=''}}p[k]=t.value;if(k=='w'){p.wt=Date.now();p.auto=false}if(k=='n'){p.info='';suggest(i,t.value)}}save();calc()});
-document.addEventListener('change',e=>{if(e.target.id=='csv'){load([...e.target.files]);return}if(e.target.dataset.on){(S.on??={})[e.target.dataset.on]=e.target.checked;save();build();return}if(e.target.dataset.lang){S.lang=e.target.value;document.documentElement.lang=S.lang;save();build();return}if(e.target.dataset.unit){unit(e.target.value);return}if(e.target.dataset.sel){S.pi=+e.target.value;Object.assign(S.v,S.planes[S.pi]);save();build();return}if(e.target.dataset.w){const p=S.r[e.target.dataset.w];p.w=e.target.value;p.auto=false;p.wt=Date.now();S.ask=0;save();build();return}if(e.target.dataset.lt){S.log[e.target.dataset.lt].t=e.target.value;save();renderLog();return}const d=e.target.dataset;if(!d.r)return;const p=P(d.r.split('.')[0]),key=String(p.n||'').trim().toUpperCase();if(!d.r.endsWith('.n')&&key&&(p.c||p.fq||p.rw)){S.db[key]={n:p.n,c:p.c,fq:p.fq,fis:p.fis,rw:p.rw,tel:p.tel};save()}});
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=+b.dataset.tab;show();scrollTo(0,tab==2?1e6:0);return}
+const sumCls=sum.includes(WA)?' err':calm?' warn':ok&&num('ff')&&num('me')&&num('mp')&&mt&&num('tank')?' ok':'';WARN=[];if(ok&&num('ff')&&num('tank')&&frei<0)WARN.push(WA+'Sprit mit Reserve reicht nicht');if(swCls==' err')WARN.push(WA+'Ankunft nach Sonnenuntergang!');
+const fertig=!NEXT&&TZ.length==S.r.length-1&&TZ.length>0,ft=TZ.reduce((x,[a,b])=>x+b-a,0),rt=tank+refS-fuel-zg;
+const boxen=fertig?`<div class="out ok"><span>Gelandet</span>: ${ut(TZ[TZ.length-1][1])} UTC (${hh(TZ[TZ.length-1][1])} LT)\n<span>Flugzeit</span>: ${hmin(ft)} h${tank&&num('ff')?`\n<span>Noch im Tank</span>: ca. ${Math.max(0,rt).toFixed(1)} l`:''}</div><p><button data-new="1" style="width:100%">Neuer Flug</button></p>`:(sum?`<div class="out${sumCls}">${sum}</div>`:'')+(sw?`<div class="out${swCls}">${sw}</div>`:'');if(!nurBox||tab!=4)funk();
+const st=$('#stat');if(st){const fehl=[],leer=S.r.some(x=>!x.n&&!x.c);if(leer)fehl.push('Platz');else if(S.r.some(x=>!pos(x.c)))fehl.push('Position');
+for(const[k,l]of[['date','Datum'],['start','Startzeit'],['alt','Flughöhe'],['mp','Pilotengewicht'],['tank','Tankinhalt']])if(!S.v[k])fehl.push(l);
+if(['tas','ff','me','mtom'].some(k=>!num(k)))fehl.push('Flugzeugdaten (Einstellungen)');
+const rot=sumCls==' err'||swCls==' err',x=fehl.length?`Es fehlt: ${fehl.join(', ')}`:!ok?WA+'Route nicht fliegbar, Wind prüfen':rot?WA+'Sprit, Gewicht oder Sonnenuntergang prüfen ›':calm?WA+'ohne Wind gerechnet · weiter zum Flug ›':'Angaben vollständig · weiter zum Flug ›';
+if(st._t!==x){st._t=x;st.innerHTML=x}st.className='out'+(fehl.length?'':rot||!ok?' err':calm?' warn':' ok')}
+if(nurBox){const x=$('#boxen');if(x)x.innerHTML=boxen;return}
+$('#plan').innerHTML=out+`<div id="boxen">${boxen}</div>`;zeit();if(LIVE)LIVE()}
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;if(d.pl){const[i,k]=d.pl.split('.');S.planes[i][k]=t.value;if(i==S.pi)S.v[k]=t.value;if(k=='reg'){const o=$('[data-sel]')?.options[i];if(o)o.textContent=t.value||'Flugzeug '+(+i+1)}save();calc();return}if(d.w)return;if(d.k){S.v[d.k]=t.value;const w=d.k=='metar'&&t.value.toUpperCase().match(/\b(\d{3})(\d{2,3})(?:G\d{2,3})?(KT|MPS)\b/);if(w){S.v.wd=w[1];S.v.ws=String(Math.round(w[2]*(w[3]=='KT'?1.852:3.6)/F()));for(const k of ['wd','ws'])$(`[data-k="${k}"]`).value=S.v[k]}}else if(d.r){const[i,k]=d.r.split('.'),p=P(i);if(k=='n'){const o=all().find(a=>a.n==p.n);if(o&&o.c==p.c&&t.value!=p.n)for(const x of ['c','fq','fis','rw','rwa','tel','ft']){p[x]='';const el=$(`[data-r="${i}.${x}"]`);if(el)el.value=''}}p[k]=t.value;if(k=='w'){p.wt=Date.now();p.auto=false;p.wf=''}if(k=='n'){p.info='';suggest(i,t.value)}}save();calc()});
+document.addEventListener('change',e=>{if(e.target.id=='csv'){load([...e.target.files]);return}if(e.target.dataset.on){(S.on??={})[e.target.dataset.on]=e.target.checked;save();build();return}if(e.target.dataset.lang){S.lang=e.target.value;document.documentElement.lang=S.lang;save();build();return}if(e.target.dataset.unit){unit(e.target.value);return}if(e.target.dataset.sel){S.pi=+e.target.value;usePlane();save();build();return}if(e.target.dataset.w){const p=S.r[e.target.dataset.w];p.w=e.target.value;p.auto=false;p.wf='';p.wt=Date.now();S.ask=0;save();build();return}if(e.target.dataset.ln){S.log[e.target.dataset.ln].n=e.target.value.trim()||'?';save();renderLog();return}if(e.target.dataset.lt){S.log[e.target.dataset.lt].t=e.target.value;save();renderLog();return}const d=e.target.dataset;if(!d.r)return;const p=P(d.r.split('.')[0]),key=String(p.n||'').trim().toUpperCase();if(/\.(c|fq|fis|rw|tel)$/.test(d.r)&&key&&(p.c||p.fq||p.rw)){S.db[key]={n:p.n,c:p.c,fq:p.fq,fis:p.fis,rw:p.rw,tel:p.tel};save()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tab){tab=+b.dataset.tab;show();scrollTo(0,0);return}
 const D=b.dataset;S.log??=[];
 if(D.ft){const[i,t]=D.ft.split(',');P(i).ft=t;save();calc();return}
 if(D.rwy){const[i,n]=D.rwy.split(','),p=P(i);p.rwa=p.rwa==n?'':n;save();calc();return}
-if(D.padd){S.planes.push({});save();build();return}
-if(D.pdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}S.planes.splice(+D.pdel,1);S.pi=0;Object.assign(S.v,S.planes[0]);save();build();return}
-if(D.alt){(S.on??={}).alt=D.alt=='1';if(D.alt=='0')S.a={};save();build();return}
-if(D.new){if(Date.now()-armed>4000){armed=Date.now();b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>b.textContent='Neuer Flug',4000);return}armed=0;S.r=[{},{}];S.a={};S.on={};S.ask=0;for(const k of ['metar','wd','ws','alt','mp','mx','mg','date','start','note'])delete S.v[k];save();build();return}
-if(D.log){HIT=D.log;setTimeout(()=>{HIT='';document.querySelectorAll('button.hit').forEach(x=>x.classList.remove('hit'))},250);const d=new Date(),t=d.toISOString().slice(11,16),last=S.log.filter(x=>!x.x&&x.d==d.toLocaleDateString('de-DE')).pop();S.log.push({n:D.log,t,d:d.toLocaleDateString('de-DE'),k:!last||last.k=='L'?'S':'L'});save();renderLog();const j=S.r.findIndex(x=>x.n==D.log);if(S.log[S.log.length-1].k=='L'&&j>0&&j<S.r.length-1){S.ask=j+1;save();calc()}return}
+if(D.padd){S.planes.push(Object.fromEntries(PK.map(k=>[k,''])));save();build();return}
+if(D.pdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}const x=+D.pdel;S.planes.splice(x,1);if(x==S.pi)S.pi=0;else if(x<S.pi)S.pi--;usePlane();save();build();return}
+if(D.ed!=null){EDIT=D.ed===''?null:D.ed;build();return}
+if(D.alt){EDIT=null;(S.on??={}).alt=D.alt=='1';if(D.alt=='0')S.a={};save();build();return}
+if(D.new){if(Date.now()-armed>4000){armed=Date.now();b.textContent='Wirklich? Nochmal tippen';setTimeout(()=>b.textContent='Neuer Flug',4000);return}armed=0;EDIT=null;LZ=null;STEH=0;S.t0=Math.floor(Date.now()/6e4)*6e4+((S.log||[]).some(x=>!x.x&&LT(x)==Math.floor(Date.now()/6e4)*6e4)?6e4:0);S.r=[{},{}];S.a={};S.on={};S.ask=0;for(const k of ['metar','wd','ws','alt','mp','mx','mg','date','start','note'])delete S.v[k];save();build();return}
+if(D.rev){const i=LZ?S.log.indexOf(LZ.x):-1;if(i>=0)S.log.splice(i,1);LZ=null;STEH=0;S.ask=0;save();renderLog();return}
+if(D.log){const heute=new Date().toLocaleDateString('sv-SE'),L0=LAGE&&Date.now()-LAGE.t<3e4?LAGE:null;
+if(D.art!='S'&&Date.now()-ZB>4000&&(L0&&L0.gps?L0.v>60||L0.zu>5:L0?L0.r>300:false)){ZB=Date.now();zeit();setTimeout(zeit,4100);return}
+ZB=0;if(D.art!='L')S.ask=0;if(D.art=='S'&&S.v.date>heute){S.v.date=heute;const e=$('[data-k="date"]');if(e)e.value=heute}
+HIT=D.log;setTimeout(()=>{HIT='';zeit()},250);const d=D.art!='S'&&STEH?new Date(STEH):new Date(),t=d.toISOString().slice(11,16),last=flog().pop();S.log.push({n:D.log,t,d:LD(d),k:D.art||(!last||last.k=='L'?'S':'L')});LZ={x:S.log[S.log.length-1],t:Date.now()};STEH=0;setTimeout(zeit,121e3);save();renderLog();const j=S.r.findIndex(x=>x.n==D.log);if(S.log[S.log.length-1].k=='L'&&j>0&&j<S.r.length-1){S.ask=j+1;save();calc()}return}
+if(D.le!=null){LEDIT=D.le===''?null:+D.le;renderLog();return}
 if(D.kind){const[i,k]=D.kind.split(',');S.log[i].k=k;save();renderLog();return}
-if(D.undo){delete S.log[D.undo].x;save();renderLog();return}
-if(D.rm){const z=S.log[D.rm];if(!z.x)z.x=Date.now();else if(Date.now()-z.x>=5000)S.log.splice(+D.rm,1);save();renderLog();return}if(b.dataset.pick){Object.assign(P(b.dataset.pick),{c:'',fq:'',fis:'',rw:'',rwa:'',ft:'',tel:'',info:''},all().find(a=>a.n==b.dataset.n))}else if(b.id=='add')S.r.splice(-1,0,{});else if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',').map(Number);[S.r[i],S.r[i+d]]=[S.r[i+d],S.r[i]]}else if(b.dataset.del)S.r.splice(+b.dataset.del,1);else return;save();build()});
-const tick=()=>{const d=new Date();$('#clock').textContent=d.toTimeString().slice(0,5)+' LT, '+d.toISOString().slice(11,16)+' UTC'};
+if(D.undo){delete S.log[D.undo].x;LEDIT=null;save();renderLog();return}
+if(D.rm){const z=S.log[D.rm];if(!z.x)z.x=Date.now();else if(Date.now()-z.x>=5000){S.log.splice(+D.rm,1);LEDIT=null}save();renderLog();return}if(b.dataset.pick){Object.assign(P(b.dataset.pick),{c:'',fq:'',fis:'',rw:'',rwa:'',ft:'',tel:'',info:''},all().find(a=>a.n==b.dataset.n));EDIT=null}else if(b.id=='add'){S.r.splice(-1,0,{});EDIT=null;save();build();$(`[data-r="${S.r.length-2}.n"]`)?.focus();return}else if(b.dataset.mv){const[i,d]=b.dataset.mv.split(',').map(Number);if(!S.r[i+d])return;[S.r[i],S.r[i+d]]=[S.r[i+d],S.r[i]];S.ask=0;EDIT=i+d}else if(b.dataset.del){const i=+b.dataset.del;if(S.r.length>2)S.r.splice(i,1);else S.r[i]={};S.ask=0;EDIT=null}else return;save();build()});
+const tick=()=>{const d=new Date();$('#clock').textContent=d.toTimeString().slice(0,5)+' LT\n'+d.toISOString().slice(11,16)+' UTC'};
 let sx=null,sy=0;
 document.addEventListener('touchstart',e=>{sx=e.touches.length==1&&!e.target.closest('input,textarea,#map')?e.touches[0].clientX:null;sy=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const t=Math.max(0,Math.min(5,tab+(dx<0?1:-1)));if(t!=tab){tab=t;show();scrollTo(0,tab==2?1e6:0)}}},{passive:true});
+document.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy)){const t=Math.max(0,Math.min(5,tab+(dx<0?1:-1)));if(t!=tab){tab=t;show();scrollTo(0,0)}}},{passive:true});
 tick();setInterval(tick,5000);build();
 // Automatischer Höhenwind (nur selbst gehostet)
 const C={};
 async function autowind(){let neu=false,frisch=false;const day=S.v.date||new Date().toLocaleDateString('sv-SE'),start=new Date(day+'T'+(S.v.start||new Date().toTimeString().slice(0,5)));
-for(let i=1;i<S.r.length;i++){const p=S.r[i],a=pos(S.r[i-1].c),b=pos(p.c);if(!a||(p.w&&!p.auto&&Date.now()-p.wt<36e5))continue;const v=p.viaFrom==S.r[i-1].c&&p.via||[];const c=v.length?[v[Math.floor(v.length/2)][0]*R,v[Math.floor(v.length/2)][1]*R]:b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:a;
+for(let i=1;i<S.r.length;i++){const p=S.r[i],a=pos(S.r[i-1].c),b=pos(p.c);if(!a||(p.w&&!p.auto))continue;const v=p.viaFrom==S.r[i-1].c&&p.via||[];const c=v.length?[v[Math.floor(v.length/2)][0]*R,v[Math.floor(v.length/2)][1]*R]:b?[(a[0]+b[0])/2,(a[1]+b[1])/2]:a;
 const L=(+S.v.alt||2000)>1500?'925hPa':'10m',iso=new Date(DEP[i]||+start).toISOString().slice(0,13)+':00';
 try{const url=`https://api.open-meteo.com/v1/forecast?latitude=${(c[0]/R).toFixed(2)}&longitude=${(c[1]/R).toFixed(2)}&hourly=wind_speed_${L},wind_direction_${L}&wind_speed_unit=${S.unit=='kt'?'kn':'kmh'}&timezone=UTC&forecast_days=7`;
-if(!C[url]||Date.now()-C[url].t>9e5)C[url]={t:Date.now(),d:await(await fetch(url)).json()};const H=C[url].d.hourly,j=H.time.indexOf(iso);
-if(j>=0){const v=String(Math.round(H['wind_direction_'+L][j])).padStart(3,'0')+'/'+Math.round(H['wind_speed_'+L][j]);if(v!=p.w)neu=true;p.w=v;p.wt=C[url].t;p.auto=true;frisch=true}else if(p.auto){p.w='';neu=true}}catch(e){}}
-if(neu||frisch){save();if(!document.activeElement||document.activeElement.tagName!='INPUT')neu?build():calc()}}
+if(!C[url]||Date.now()-C[url].t>9e5){const q=await fetch(url);if(!q.ok)continue;C[url]={t:Date.now(),d:await q.json()}}const H=C[url].d.hourly,j=H.time.indexOf(iso);
+if(j>=0){const v=String(Math.round(H['wind_direction_'+L][j])).padStart(3,'0')+'/'+Math.round(H['wind_speed_'+L][j]);if(v!=p.w)neu=true;p.w=v;p.wt=C[url].t;p.wf='';p.auto=true;frisch=true;setW(i,v)}else if(p.auto){p.w='';neu=true;setW(i,'')}}catch(e){}}
+if((neu||frisch)&&!document.activeElement?.dataset?.w){calc();save()}}
 autowind();setInterval(autowind,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autowind()});
 for(const e of ['change','click'])document.addEventListener(e,()=>setTimeout(autowind,300));
-</script><p style="text-align:center;font-size:12px">Winddaten: Open-Meteo.com (Modellvorhersage, keine Flugwetterberatung)</p><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><script>
+</script><p class="fuss" style="text-align:center;font-size:12px">Winddaten: Open-Meteo.com (Modellvorhersage, keine Flugwetterberatung)</p><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><script>
 (()=>{
 const T=`Planung|Plan
 Flug|Flight
@@ -246,7 +313,6 @@ Frequenz|Frequency
 Piste|Runway
 Wind bis hier|Wind on this leg
 Standzeit min|Ground time min
-Ausweichplatz (ab Ziel)|Alternate (from destination)
 Ausweichplatz|Alternate airfield
 Abflug|Departure time
 Datum|Date
@@ -256,18 +322,13 @@ Kennzeichen|Registration
 Getankt l|Fuel on board l
 Verbrauch l/h|Burn l/h
 Leergewicht kg|Empty weight kg
-Wind und Höhe|Wind and altitude
 METAR hier einfügen (Bodenwind)|Paste METAR (surface wind)
-Setzt die Windfelder.|Fills the wind fields.
-Wetter nachsehen|Check weather
 Wind aus °|Wind from °
 Flughöhe ft|Altitude ft
 Missweisung Ost °|Variation East °
 Beladung|Loading
 Begleitung kg|Passenger kg
 Gepäck kg|Baggage kg
-Flugplatzdaten laden|Load airfield data
-Von ourairports.com/data die Dateien airports.csv, runways.csv und airport-frequencies.csv laden und hier zusammen auswählen (DE, AT, CH). Freie Community-Daten, vor dem Flug mit der AIP prüfen.|Download airports.csv, runways.csv and airport-frequencies.csv from ourairports.com/data and select all three here (DE, AT, CH). Free community data, check against the AIP before flight.
 Plätze geladen.|airfields loaded.
 Dein Flugplan|Your flight plan
 fehlt|missing
@@ -290,7 +351,6 @@ Es fehlen|Short by
 Abflugmasse|Takeoff mass
 zu viel|too heavy
 frei|to spare
-Sonnenuntergang: Route und Startzeit eintragen.|Sunset: enter route and takeoff time.
 Ankunft nach Ende der Dämmerung, also in der Nacht!|Arrival after civil twilight, at night!
 Ankunft nach Sonnenuntergang!|Arrival after sunset!
 Ankunft|Arrival
@@ -298,27 +358,48 @@ Sonnenuntergang|sunset
 Nur|Only
 Puffer|margin
 Flugnachbereitung|Flight debrief
-Landungen (inkl. Touch & Go)|Landings (incl. touch & go)
 Landung|Landing
 Endgültig löschen|Delete for good
 Löschen|Delete
 Zurückholen|Restore
 gelöscht|deleted
-Noch nichts notiert. Tippe im Tab „Flug“ auf „⏱ Zeit notieren“.|Nothing logged yet. Tap “⏱ Log time” in the Flight tab.
 Flugzeit|Flight time
 alle Rechte vorbehalten|all rights reserved
 Winddaten|Wind data
 Modellvorhersage, keine Flugwetterberatung|model forecast, not an aviation weather briefing
-Ausweichplatz entfernen|Remove alternate
-Piste wählen|Select runway
-Piste (antippen zum Wählen)|Runway (tap to select)
+Flugplatz entfernen|Remove airfield
+Restzeit|Time left
+nach Plan|as planned
+Nächster Punkt|Next point
+Dieser Flug|This flight
+Von Hand eintragen|Enter manually
+Frequenz fehlt|no frequency
+Position fehlt|no position
+Pause|stop
+Es fehlt|Missing
+Angaben vollständig|Details complete
+weiter zum Flug|go to flight
+Sprit, Gewicht oder Sonnenuntergang prüfen|Check fuel, weight or sunset
+Route nicht fliegbar, Wind prüfen|Route not flyable, check wind
+Flughöhe|Altitude
+Pilotengewicht|Pilot weight
+Tankinhalt|Fuel on board
+Flugzeugdaten (Einstellungen)|Aircraft data (settings)
+Wind und Kompass|Wind and compass
+Rollen + Steigen, l je Start|Taxi + climb, l per takeoff
+Rollen/Steigen|taxi/climb
+bei Landung|at landing
+Hier nachgetankt l|Refuelled here l
+Nachgetankt|Refuelled
+KK ab hier|CH from here
+KK geplant|CH planned
+Restzeit nach Plan, kein GPS|Time left as planned, no GPS
+Sprit mit Reserve reicht nicht|Not enough fuel with reserve
 Funk|Radio
 Notizen|Notes
-Beispiele in deutscher Sprechweise. Piste, QNH und Antworten gibt immer die Bodenstelle vor.|German phraseology examples. Runway, QNH and replies always come from the ground station.
 Sonnenuntergang nicht berechenbar. Es fehlt:|Cannot calculate sunset. Missing:
 vollständige Route|complete route
 ohne Wind gerechnet|calculated without wind
-Platzfrequenz|Airfield freq.
 Datensicherung|Data backup
 Sicherung speichern|Save backup
 Sicherung laden|Load backup
@@ -330,26 +411,53 @@ Meine Flugzeuge|My aircraft
 Flugzeug löschen|Delete aircraft
 Wirklich löschen?|Really delete?
 Höhe|Altitude
-Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: entfernen.|Tap the map to add a waypoint. Drag to move it. Tap a waypoint to remove it.
-⚠️ Community-Daten, keine amtliche Karte. ICAO-Karte benutzen!|⚠️ Community data, not an official chart. Use the ICAO chart!
-⚠️ Ohne Schlüssel keine Lufträume. ICAO-Karte benutzen!|⚠️ No airspaces without a key. Use the ICAO chart!
-⚠️ Lufträume laden nicht. Schlüssel und Internet prüfen.|⚠️ Airspaces not loading. Check key and internet.
-⚠️ Community-Karte, nicht amtlich. ICAO-Karte benutzen!|⚠️ Community chart, not official. Use the ICAO chart!
-⚠️ Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!|⚠️ Chart not fully loaded. Use the ICAO chart!
+Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: benennen oder entfernen.|Tap the map to add a waypoint. Drag to move it. Tap a waypoint to name or remove it.
+Name (freiwillig), z. B. Windpark|Name (optional), e.g. wind farm
+Fertig|Done
+Community-Karte, nicht amtlich. ICAO-Karte benutzen!|Community chart, not official. Use the ICAO chart!
+Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!|Chart not fully loaded. Use the ICAO chart!
 Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.|Map could not load. Reopen with internet.
 Wegpunkt entfernen|Remove waypoint
 Flugplatz hinzufügen?|Add airfield?
 Ja, als Landung hinzufügen|Yes, add as a landing
 Nur als Wegpunkt|Waypoint only
 Abbrechen|Cancel
-📍 Meine Position zeigen|📍 Show my position
-📍 Position stoppen|📍 Stop tracking
+Meine Position zeigen|Show my position
+Position stoppen|Stop tracking
 Kein GPS-Signal oder Standort nicht erlaubt.|No GPS signal or location not allowed.
 Suche GPS …|Searching GPS …
 Karte|Map
 Wind von Hand (ohne Netz)|Manual wind (offline)
 geplant|planned
-zuletzt|last`.split('\n').map(l=>l.split('|'));
+Abflugmasse: Pilotengewicht fehlt.|Takeoff mass: pilot weight missing.
+zuletzt|last
+Landungen|landings
+Platz|Airfield
+Uhrzeit UTC|Time UTC
+Landung fehlt|landing missing
+Start fehlt|departure missing
+Flüge seit der letzten Sicherung|flights since last backup
+Gelöscht|Deleted
+Gelandet|Landed
+Gelandet?|Landed?
+Wirklich gelandet? Nochmal tippen|Really landed? Tap again
+Schon gelandet? Unten Zeit notieren.|Landed already? Log the time below.
+Zurücknehmen|Undo
+Noch im Tank|Fuel left
+leer = Vorhersage|empty = forecast
+Karte für diese Route speichern|Save map for this route
+Karte nicht gespeichert, ohne Netz bleibt sie leer.|Map not saved, it stays blank offline.
+Route geändert. Karte neu speichern.|Route changed. Save map again.
+Gespeicherte Karte ist älter als 28 Tage. Neu speichern.|Saved map is older than 28 days. Save again.
+Karte gespeichert am|Map saved on
+Speichere Karte|Saving map
+Karte unvollständig gespeichert. Bitte mit gutem Netz nochmal.|Map not fully saved. Try again with good signal.
+Nicht genug Speicher auf dem Handy.|Not enough storage on this phone.
+Kein Netz. Karte nicht gespeichert.|No network. Map not saved.
+Speichern geht in diesem Browser nicht.|Saving is not possible in this browser.
+Erst eine Route planen.|Plan a route first.
+Kartenfehler an open flightmaps melden|Report chart errors to open flightmaps
+Noch nichts notiert. Tippe im Tab „Flug“ unten auf den großen Knopf.|Nothing logged yet. Tap the large button in the Flight tab.`.split('\n').map(l=>l.split('|'));
 const L=['de','en'],esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),A='A-Za-zÀ-ž';
 const M=new Map(T.map(r=>[r[0],r])),re=new RegExp(`(?<![${A}])(${[...M.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|')})(?![${A}])`,'g');
 const tr=s=>{const i=L.indexOf(S.lang||'de');return i>0?s.replace(re,k=>M.get(k)[i]):s};
@@ -359,30 +467,52 @@ new MutationObserver(walk).observe(document.body,{subtree:true,childList:true,ch
 })();
 </script><script>
 // Flugplatzdaten aus dem Repository laden (beim ersten Start, dann monatlich)
-(async()=>{try{if(IMP.length&&Date.now()-(+localStorage.getItem('ulimp_t2')||0)<2592e6)return;
+(async()=>{try{if(IMP.length&&Date.now()-(+localStorage.getItem('ulimp_t3')||0)<2592e6)return;
 const texts=[];for(const f of ['airports.csv','runways.csv','airport-frequencies.csv']){const r=await fetch(f);if(!r.ok)return;texts.push(await r.text())}
-await load(texts);if(IMP.length)localStorage.setItem('ulimp_t2',Date.now())}catch(e){}})();
+await load(texts);if(IMP.length){localStorage.setItem('ulimp_t3',Date.now());if(document.activeElement?.tagName!='INPUT')build()}}catch(e){}})();
 </script>
 <script>
 (()=>{if(!window.L){const m=()=>{const t=document.querySelectorAll('.tab')[3];if(t)t.textContent='Karte konnte nicht geladen werden. Bitte mit Internet neu öffnen.'};const B=build;build=()=>{B();m()};m();return}
-const text=()=>'⚠️ Community-Karte, nicht amtlich. ICAO-Karte benutzen!';
-const ofm=()=>{const u='https://nwy-tiles-api.prod.newaydata.com/tiles/{z}/{x}/{y}';for(const x of ['.jpg?path=latest/base/latest','.png?path=latest/aero/latest'])L.tileLayer(u+x,{minZoom:7,maxNativeZoom:12,maxZoom:14,attribution:'© open flightmaps association, OFMA General Users’ License'}).on('tileerror',()=>{warn.textContent='⚠️ Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!'}).addTo(map)};
+const text=()=>WA+'Community-Karte, nicht amtlich. ICAO-Karte benutzen!';
+const ofm=()=>{const u='https://nwy-tiles-api.prod.newaydata.com/tiles/{z}/{x}/{y}';for(const x of ['.jpg?path=latest/base/latest','.png?path=latest/aero/latest'])L.tileLayer(u+x,{minZoom:7,maxNativeZoom:12,maxZoom:14,attribution:'© open flightmaps association, OFMA General Users’ License'}).on('tileerror',()=>{warn.innerHTML=WA+'Flugkarte lädt nicht vollständig. ICAO-Karte benutzen!'}).addTo(map)};
+// Kartenbilder entlang der Route auf dem Handy speichern (nur open flightmaps, OpenStreetMap erlaubt das nicht)
+const kb=document.createElement('button'),ks=document.createElement('p'),kf=document.createElement('p');kb.style.width='100%';ks.style.fontWeight='600';
+kf.innerHTML='<a href="mailto:info@openflightmaps.org?subject=Kartenfehler" style="color:var(--blue)">Kartenfehler an open flightmaps melden</a>';
+const OF='https://nwy-tiles-api.prod.newaydata.com/tiles/',rk=()=>S.r.map((p,i)=>i?[...pts(i).map(w=>w[0].toFixed(2)+','+w[1].toFixed(2)),p.c].join():p.c).join('|');
+let laeuft=false;const kstat=()=>{if(laeuft)return;kb.textContent='Karte für diese Route speichern';ks.textContent=!S.km?'Karte nicht gespeichert, ohne Netz bleibt sie leer.':S.km.r!=rk()?'Route geändert. Karte neu speichern.':Date.now()-S.km.t>28*864e5?'Gespeicherte Karte ist älter als 28 Tage. Neu speichern.':'Karte gespeichert am '+new Date(S.km.t).toLocaleDateString('de-DE')};
+function bilder(){const M=new Set(),tx=(o,z)=>(o+180)/360*2**z,ty=(a,z)=>(1-Math.asinh(Math.tan(a*R))/Math.PI)/2*2**z;
+for(let i=1;i<S.r.length;i++){const a=ll(S.r[i-1].c),b=ll(S.r[i].c);if(!a||!b)continue;const P=[a,...pts(i),b];
+for(let k=1;k<P.length;k++)for(let s=0,n=Math.max(1,Math.ceil(Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1])*60));s<=n;s++){const la=P[k-1][0]+(P[k][0]-P[k-1][0])*s/n,lo=P[k-1][1]+(P[k][1]-P[k-1][1])*s/n;
+for(let z=7;z<=12;z++){const x=Math.floor(tx(lo,z)),y=Math.floor(ty(la,z));for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)M.add(z+'/'+(x+u)+'/'+(y+v))}}}
+return[...M]}
+kb.onclick=async()=>{if(laeuft)return;const B=bilder();if(!B.length){ks.textContent='Erst eine Route planen.';return}if(!window.caches){ks.textContent='Speichern geht in diesem Browser nicht.';return}
+const U=(B.length>700?B.filter(x=>!x.startsWith('12/')):B).flatMap(x=>[OF+x+'.jpg?path=latest/base/latest',OF+x+'.png?path=latest/aero/latest']);laeuft=true;const r=rk();let ok=0,weg=0,i=0,art='cors';
+try{try{await fetch(U[0])}catch(e){art='no-cors';await fetch(U[0],{mode:art})}
+await caches.delete('karte');const c=await caches.open('karte');
+const arb=async()=>{while(i<U.length&&weg<40){const u=U[i++];try{const q=await fetch(u,{mode:art});if(q.ok||q.type=='opaque'){await c.put(u,q);ok++}else if(q.status!=404)weg++}catch(e){if(e.name=='QuotaExceededError')throw e;weg++}if(i%10==0)ks.textContent=`Speichere Karte … ${Math.round(i/U.length*100)} %`}};
+await Promise.all([arb(),arb(),arb(),arb()]);laeuft=false;if(ok&&weg<Math.max(3,ok*.05)){S.km={t:Date.now(),n:ok,r};save();kstat()}else{delete S.km;save();ks.textContent='Karte unvollständig gespeichert. Bitte mit gutem Netz nochmal.'}
+}catch(e){laeuft=false;delete S.km;save();ks.textContent=e.name=='QuotaExceededError'?'Nicht genug Speicher auf dem Handy.':'Kein Netz. Karte nicht gespeichert.'}};
 const el=document.createElement('div');el.id='map';el.style.cssText='height:68vh;position:relative;z-index:0';
-const hint=document.createElement('p');hint.textContent='Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: entfernen.';
-const warn=document.createElement('p');warn.textContent=text();warn.style.fontWeight='600';
+const hint=document.createElement('p');hint.textContent='Karte antippen: Wegpunkt setzen. Ziehen: verschieben. Antippen eines Wegpunkts: benennen oder entfernen.';
+const warn=document.createElement('p');warn.innerHTML=text();warn.style.fontWeight='600';
 let map,layer,last='';
 const ll=c=>{const a=pos(c);return a&&[a[0]/R,a[1]/R]};
 const pts=i=>S.r[i].viaFrom==S.r[i-1].c?S.r[i].via||[]:[];
 const set=(i,v)=>{S.r[i].via=v;S.r[i].viaFrom=S.r[i-1].c;save();calc();draw()};
-function draw(){layer.clearLayers();const all=[];
+function draw(){kstat();layer.clearLayers();const all=[];
 S.r.forEach((p,i)=>{const c=ll(p.c);if(!c)return;all.push(c);const name=document.createElement('b');name.textContent=(p.n||'?')+(p.fq?' · '+p.fq:'');
-L.circleMarker(c,{radius:9,color:'#17181a',weight:3,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(name,{permanent:true,direction:'top'}).addTo(layer);
+L.circleMarker(c,{radius:9,color:'#17181a',weight:3,fillColor:'#fff',fillOpacity:1,bubblingMouseEvents:false}).bindTooltip(name,{permanent:true,direction:'top'}).addTo(layer).bindPopup(()=>{const x=document.createElement('button');x.textContent='Flugplatz entfernen';x.onclick=()=>{map.closePopup();if(S.r.length>2){if(i&&i<S.r.length-1){const v=[...pts(i),...pts(i+1)];S.r[i+1].via=v;S.r[i+1].viaFrom=S.r[i-1].c}S.r.splice(i,1)}else S.r[i]={};save();build()};return x});
 if(!i||!ll(S.r[i-1].c))return;const v=pts(i);L.polyline([ll(S.r[i-1].c),...v,c],{color:'#1f5fbf',weight:4}).addTo(layer);
 v.forEach((w,k)=>{all.push(w);const m=L.marker(w,{draggable:true,icon:L.divIcon({className:'',iconSize:[28,28],html:`<div style="width:28px;height:28px;border-radius:50%;background:#1f5fbf;color:#fff;font:700 14px/28px sans-serif;text-align:center">${k+1}</div>`})}).addTo(layer);
-m.on('dragend',()=>{const n=[...v],g=m.getLatLng();n[k]=[g.lat,g.lng];set(i,n)});
-const b=document.createElement('button');b.textContent='Wegpunkt entfernen';b.onclick=()=>{map.closePopup();set(i,v.filter((_,x)=>x!=k))};m.bindPopup(b)})});
+m.on('dragend',()=>{const n=[...v],g=m.getLatLng();n[k]=[g.lat,g.lng,w[2]||''];set(i,n)});
+const b=document.createElement('button');b.textContent='Wegpunkt entfernen';b.style.width='100%';b.onclick=()=>{map.closePopup();set(i,v.filter((_,x)=>x!=k))};
+const tip=()=>{m.unbindTooltip();if(w[2]){const s=document.createElement('b');s.textContent=w[2];m.bindTooltip(s,{permanent:true,direction:'right',offset:[14,0]})}};tip();
+const box=document.createElement('div'),lb=document.createElement('label'),nf=document.createElement('input'),fe=document.createElement('button');box.style.width='210px';
+lb.textContent='Name (freiwillig), z. B. Windpark';nf.maxLength=24;nf.autocomplete='off';nf.value=w[2]||'';nf.oninput=()=>{w[2]=nf.value.trim();save();calc();tip()};nf.onkeydown=e=>{if(e.key=='Enter')map.closePopup()};
+fe.textContent='Fertig';fe.style.cssText='width:100%;margin:8px 0';fe.onclick=()=>map.closePopup();lb.append(nf);box.append(lb,fe,b);m.bindPopup(box)})});
 const key=S.r.map(p=>p.c).join();if(all.length&&key!=last){last=key;map.fitBounds(all,{padding:[40,40],maxZoom:11})}}
-function add(e){const w=[e.latlng.lat,e.latlng.lng];let best=null;
+let zu=0;
+function add(e){if(Date.now()-zu<300)return;const w=[e.latlng.lat,e.latlng.lng];let best=null;
 for(let i=1;i<S.r.length;i++){const a=ll(S.r[i-1].c),z=ll(S.r[i].c);if(!a||!z)continue;const line=[a,...pts(i),z];
 for(let k=1;k<line.length;k++){const x=map.distance(line[k-1],w)+map.distance(w,line[k])-map.distance(line[k-1],line[k]);if(!best||x<best.x)best={x,i,k}}}
 const wp=()=>{if(!best)return;const v=[...pts(best.i)];v.splice(best.k-1,0,w);set(best.i,v)};
@@ -395,12 +525,12 @@ if(S.r.length<6||S.r.some(p=>!p.c))btn('Ja, als Landung hinzufügen',()=>{const 
 if(free>=0)S.r[free]=n;else if(best){const i=best.i,v=pts(i);n.via=v.slice(0,best.k-1);n.viaFrom=S.r[i-1].c;S.r[i].via=v.slice(best.k-1);S.r[i].viaFrom=n.c;S.r.splice(i,0,n)}else S.r.splice(-1,0,n);save();build()});
 if(best)btn('Nur als Wegpunkt',wp);btn('Abbrechen',()=>{});
 L.popup().setLatLng(e.latlng).setContent(box).openOn(map)}
-const gb=document.createElement('button');gb.textContent='📍 Meine Position zeigen';gb.style.width='100%';
+const gb=document.createElement('button');gb.innerHTML=PIN+'Meine Position zeigen';gb.style.width='100%';
 const info=document.createElement('p');info.style.fontWeight='600';
 let watch=null,me=null,prev=null,hd=0,follow=true,lock=null;
-const stop=()=>{navigator.geolocation.clearWatch(watch);watch=null;if(me){me.remove();me=null}if(lock){lock.release();lock=null}info.textContent='';gb.textContent='📍 Meine Position zeigen'};
+const stop=()=>{navigator.geolocation.clearWatch(watch);watch=null;if(me){me.remove();me=null}if(lock){lock.release();lock=null}info.textContent='';gb.innerHTML=PIN+'Meine Position zeigen'};
 gb.onclick=()=>{if(watch!==null){stop();return}if(!navigator.geolocation||!map){info.textContent='Kein GPS-Signal oder Standort nicht erlaubt.';return}
-follow=true;gb.textContent='📍 Position stoppen';info.textContent='Suche GPS …';navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});
+follow=true;gb.innerHTML=PIN+'Position stoppen';info.textContent='Suche GPS …';navigator.wakeLock?.request('screen').then(l=>lock=l).catch(()=>{});
 watch=navigator.geolocation.watchPosition(g=>{const c=g.coords,w=[c.latitude,c.longitude];
 if(Number.isFinite(c.heading))hd=c.heading;else if(prev&&map.distance(prev,w)>15){const y=(w[1]-prev[1])*Math.cos(w[0]*R),x=w[0]-prev[0];hd=Math.atan2(y,x)/R}
 if(!prev||map.distance(prev,w)>15)prev=w;
@@ -409,8 +539,8 @@ if(!me)me=L.marker(w,{icon,interactive:false,zIndexOffset:1000}).addTo(map);else
 if(follow)map.setView(w,Math.max(map.getZoom(),10));
 info.textContent=`GS ${c.speed==null?'–':Math.round(c.speed*3.6/F())} ${U()} · GPS ${c.altitude==null?'–':Math.round(c.altitude*3.281)} ft · ±${Math.round(c.accuracy)} m`},
 e=>{if(e.code==1)stop();info.textContent='Kein GPS-Signal oder Standort nicht erlaubt.'},{enableHighAccuracy:true,maximumAge:2000})};
-function mount(){const t=document.querySelectorAll('.tab')[3];if(t&&el.parentNode!=t)t.append(gb,info,el,hint,warn)}
-function open(){if(tab!=3)return;mount();if(!map){map=L.map(el).setView([52.3,11.6],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',add);map.on('dragstart',()=>{follow=false});ofm()}map.invalidateSize();draw()}
+function mount(){const t=document.querySelectorAll('.tab')[3];if(t&&el.parentNode!=t)t.append(gb,info,el,hint,kb,ks,warn,kf)}
+function open(){if(tab!=3)return;mount();if(!map){map=L.map(el).setView([52.3,11.6],8);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenStreetMap'}).addTo(map);layer=L.layerGroup().addTo(map);map.on('click',add);map.on('popupclose',()=>{zu=Date.now()});map.on('dragstart',()=>{follow=false});ofm()}map.invalidateSize();draw()}
 const B=build;build=()=>{B();mount();if(tab==3)open()};mount();
 document.addEventListener('click',e=>{if(e.target.closest('nav button'))open()});
 let was=0;document.addEventListener('touchstart',()=>{was=tab},{passive:true});document.addEventListener('touchend',()=>setTimeout(()=>{if(tab==3&&was!=3)open()},50));
@@ -419,26 +549,75 @@ let was=0;document.addEventListener('touchstart',()=>{was=tab},{passive:true});d
 <script>
 (()=>{
 const H={de:`<summary>Anleitung</summary>
-<h2>1 · Planung</h2><p>Platznamen oder ICAO tippen und Vorschlag wählen. Mit „+ Zwischenlandung“ und ▲▼ planst du die Route. Dann Flugzeug, Flughöhe und Beladung eintragen, dazu Datum und Startzeit. Ausweichplatz bei Bedarf hinzufügen.</p>
-<h2>2 · Flug</h2><p>Frequenzen, FIS, Kompasskurse, Zeiten, Sprit, Masse und Sonnenuntergang. „⏱ Zeit notieren“ bei Start und Landung: Die echte Zeit ersetzt den Plan.</p>
-<h2>3 · Log</h2><p>Zwischen Start, Touch &amp; Go und Landung wechseln, Uhrzeit ändern. Löschen streicht erst durch, nach 5 Sekunden kann endgültig gelöscht werden.</p>
-<h2>4 · Karte</h2><p>Antippen setzt einen Wegpunkt oder fragt beim Flugplatz nach. Ziehen verschiebt, Antippen eines Wegpunkts entfernt ihn. „📍 Meine Position“ zeigt dich live (App offen, Bildschirm an).</p>
-<h2>⚙ Einstellungen</h2><p>kt oder km/h wählen und Flugzeuge anlegen oder ändern.</p>
+<h2>1 · Planung</h2><p>Platznamen oder ICAO tippen und Vorschlag wählen. Mit „+ Zwischenlandung“ und ▲▼ planst du die Route. Der Stift öffnet alle Angaben eines Platzes. Darunter Datum, Startzeit, Flugzeug, Höhe, Gewichte und Tank eintragen. Ausweichplatz bei Bedarf hinzufügen.</p>
+<h2>2 · Flug</h2><p>Frequenzen, FIS, Kompasskurse, Zeiten, Sprit, Masse und Sonnenuntergang. Der große Knopf unten notiert Start und Landung. „Zurücknehmen“ hilft bei Vertippern. Die echte Zeit ersetzt den Plan. Danach stehen oben der nächste Punkt, Kurs, Restzeit und Ankunft, und die Linie füllt sich grün. Mit GPS siehst du den Kurs ab deiner Position, und Ankunft und Sprit richten sich nach der echten Restzeit. Der Tankinhalt ist nur geschätzt: getankt minus Flugzeit mal Verbrauch und dem Zuschlag für Rollen und Steigen aus den Einstellungen. Es zählt die Tankanzeige.</p>
+<h2>3 · Log</h2><p>Eine Zeile pro Flug, der neueste oben. Der Stift öffnet Platz, Uhrzeit und Art. Gelöschtes lässt sich zurückholen, endgültig löschen geht nach 5 Sekunden.</p>
+<h2>4 · Karte</h2><p>Antippen setzt einen Wegpunkt oder fragt beim Flugplatz nach. Ziehen verschiebt, Antippen eines Wegpunkts: benennen oder entfernen. „Meine Position“ zeigt dich live (App offen, Bildschirm an). Vor dem Flug „Karte für diese Route speichern“, dann ist sie auch ohne Netz da.</p>
+<h2>Einstellungen</h2><p>kt oder km/h wählen und Flugzeuge anlegen oder ändern.</p>
 <p>Unter „Datensicherung“ alles als Datei speichern und wieder laden.</p>
 <h2>Wichtig</h2><p>Die App ist nur eine Hilfe. Plätze, Frequenzen, Wind und Karte sind nicht amtlich. Vor jedem Flug AIP, ICAO-Karte, NOTAM und Flugwetterberatung prüfen. Masse, Schwerpunkt und Sprit laut Flughandbuch kontrollieren. Die Verantwortung liegt beim Piloten.</p>`,
 en:`<summary>User guide</summary>
-<h2>1 · Plan</h2><p>Type an airfield name or ICAO code and pick a suggestion. Use “+ Stopover” and ▲▼ to build the route. Enter aircraft, altitude, loading, date and takeoff time. Add an alternate if needed.</p>
-<h2>2 · Flight</h2><p>Frequencies, FIS, compass headings, times, fuel, mass and sunset. Tap “⏱ Log time” at takeoff and landing: actual times replace the plan.</p>
-<h2>3 · Log</h2><p>Switch between departure, touch &amp; go and landing, edit the time. Delete strikes through first; after 5 seconds you can delete for good.</p>
-<h2>4 · Map</h2><p>Tap to add a waypoint, or an airfield after confirmation. Drag to move, tap a waypoint to remove it. “📍 Show my position” tracks you live (app open, screen on).</p>
-<h2>⚙ Settings</h2><p>Choose kt or km/h and add or edit aircraft.</p>
+<h2>1 · Plan</h2><p>Type an airfield name or ICAO code and pick a suggestion. Use “+ Stopover” and ▲▼ to build the route. The pencil opens all details of an airfield. Below, enter date, takeoff time, aircraft, altitude, weights and fuel. Add an alternate if needed.</p>
+<h2>2 · Flight</h2><p>Frequencies, FIS, compass headings, times, fuel, mass and sunset. The large button at the bottom logs takeoff and landing, with Undo for mistakes. Actual times replace the plan. Then the next point, heading, time left and arrival stay at the top and the line fills green. With GPS you see the heading from your position, and arrival and fuel follow the actual time left. Fuel on board is only an estimate: fuelled minus flight time times burn and the taxi and climb allowance from the settings. Trust the fuel gauge.</p>
+<h2>3 · Log</h2><p>One line per flight, newest first. The pencil opens airfield, time and type. Deleted entries can be restored; after 5 seconds you can delete for good.</p>
+<h2>4 · Map</h2><p>Tap to add a waypoint, or an airfield after confirmation. Drag to move, tap a waypoint to name or remove it. “Show my position” tracks you live (app open, screen on). Save the map for the route before the flight so it works offline.</p>
+<h2>Settings</h2><p>Choose kt or km/h and add or edit aircraft.</p>
 <p>Use “Data backup” to save everything to a file and restore it.</p>
 <h2>Important</h2><p>This app is only an aid. Airfields, frequencies, wind and map are not official. Always check AIP, ICAO chart, NOTAM and aviation weather. Verify mass, balance and fuel with the flight manual. The pilot is responsible.</p>`};
-const d=document.createElement('details');d.setAttribute('data-raw','');d.style.margin='8px auto';d.style.maxWidth='620px';
+const d=document.createElement('details');d.setAttribute('data-raw','');d.className='fuss';d.style.margin='8px auto';d.style.maxWidth='620px';
 const fill=()=>{d.innerHTML=H[S.lang]||H.de};fill();
 document.querySelector('main').append(d);
 
 document.addEventListener('change',e=>{if(e.target.dataset.lang)setTimeout(fill)});
+})();
+</script>
+<script>
+// Fortschritt im aktiven Abschnitt: Countdown, GPS-Punkt, Kurs ab Position
+(()=>{let steht=null,w=null,fix=null,zuletzt=0,St={k:'',i:1};
+const stop=()=>{if(w!==null){navigator.geolocation.clearWatch(w);w=null;fix=null}};
+const mmss=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+// Kompasskurs von a nach b mit Wind. Eigengeschwindigkeit aus GPS und Wind, falls plausibel, sonst wie geplant
+const kurs=(a,b,A,c,v)=>{const dl=b[1]-a[1],tc=Math.atan2(Math.sin(dl)*Math.cos(b[0]),Math.cos(a[0])*Math.sin(b[0])-Math.sin(a[0])*Math.cos(b[0])*Math.cos(dl)),[wd,ws]=A.w;let tas=A.tas;
+if(Number.isFinite(c.heading)){const e=v*Math.sin(c.heading*R)+ws*Math.sin(wd*R),n=v*Math.cos(c.heading*R)+ws*Math.cos(wd*R),t=Math.hypot(e,n);if(t>.6*A.tas&&t<1.4*A.tas)tas=t}
+const s=ws*Math.sin(wd*R-tc)/tas;return Math.abs(s)<1?(Math.round((tc+Math.asin(s))/R-num('var')-num('dev'))+720)%360:null};
+const FL='<svg class="fz" viewBox="0 0 100 100"><path transform="rotate(180 50 50)" d="M50 4L59 20V38L96 45V57L59 53L56 76L70 82V90L50 85L30 90V82L44 76L41 53L4 57V45L41 38V20Z" fill="#19a34a" stroke="#fff" stroke-width="5"/></svg>';
+// Bildschirm während des laufenden Abschnitts anlassen
+let wl=null,wlz=0;const wach=an=>{if(!an){wl?.release?.();wl=null;return}if((wl&&!wl.released)||document.hidden||Date.now()-wlz<1e4)return;wlz=Date.now();navigator.wakeLock?.request('screen').then(x=>{wl=x}).catch(()=>{})};
+const kurz=n=>esc(String(n||'?').replace(/\(.*?\)|Flugplatz|Flughafen|Airfield|Airport/g,'').trim());
+const zeige=x=>{const k=$('#ckp');if(k&&k._t!==x){k._t=x;k.innerHTML=x;k.classList.toggle('an',!!x)}};
+LIVE=()=>{const a=ACT,el=a&&document.querySelector('.lg[data-leg="'+a.i+'"]');
+if(!a||Date.now()-a.dep>(a.m*2+60)*6e4){stop();wach(0);REST=null;LAGE=null;steht=null;zeige('');return}
+wach(1);
+if(w===null&&navigator.geolocation)w=navigator.geolocation.watchPosition(g=>{fix={c:g.coords,t:Date.now()}},()=>{fix=null},{enableHighAccuracy:true,maximumAge:5000});
+if(!el)return;
+let kk=null,b=null,v=0;const P=a.p.map(pos);let weg=(Date.now()-a.dep)/1000,Z=a.ms.map(m=>{const s=m*60,r=Math.max(0,s-Math.max(0,weg));weg-=s;return r});
+if(fix&&Date.now()-fix.t<30000&&P.every(Boolean)){const c=fix.c,p0=[c.latitude*R,c.longitude*R],k=Math.cos(p0[0]),X=p=>[p[1]*k*6371,p[0]*6371],me=X(p0),T=[null];
+for(let i=1;i<P.length;i++){const s=X(P[i-1]),e=X(P[i]),dx=e[0]-s[0],dy=e[1]-s[1],len=Math.hypot(dx,dy),q=((me[0]-s[0])*dx+(me[1]-s[1])*dy)/(len*len||1),u=Math.max(0,Math.min(1,q));T.push({i,u,q,len,zu:Math.hypot(e[0]-me[0],e[1]-me[1]),off:Math.hypot(me[0]-s[0]-u*dx,me[1]-s[1]-u*dy),seite:dx*(me[1]-s[1])-dy*(me[0]-s[0])>0?'links':'rechts'})}
+// Teilstrecke nur vorwärts wechseln: Wegpunkt erreicht oder eine spätere Teilstrecke deutlich näher
+const key=a.i+'|'+a.dep+'|'+a.p.join('|');if(St.k!=key)St={k:key,i:1};
+for(let i=St.i+1;i<T.length;i++)if(T[i].off<T[St.i].off-.5)St.i=i;
+while(St.i<T.length-1&&(T[St.i].zu<.5||T[St.i].q>=1))St.i++;
+b=T[St.i];v=(c.speed||0)*3.6;
+Z=a.ms.map((m,k)=>k<b.i-1?0:k>b.i-1?m*60:v>40?b.zu/v*3600:m*60*(b.len?Math.min(1,b.zu/b.len):0));if(v>40&&b.zu>=1)kk=kurs(p0,P[b.i],a,c,v)}
+const r=Z.reduce((s,x)=>s+x,0),zd=b&&b.i==P.length-1?b.zu:b?99:null;LAGE={t:Date.now(),gps:!!b,v,zu:zd===null?0:zd,r};
+if(b&&b.i==P.length-1&&b.zu<1.5&&v<30&&Date.now()-a.dep>3e5){steht??=Date.now();if(Date.now()-steht>6e4&&STEH!=steht){STEH=steht;navigator.vibrate?.([200,100,200])}}else if(b){steht=null;STEH=0}
+const spaet=!b&&r<1&&Date.now()-a.dep>a.m*6e4+6e5;zeit();REST={i:a.i,dep:a.dep,t:Date.now(),r};
+if(Date.now()-zuletzt>1e4){zuletzt=Date.now();calc(true)}
+// aktuelle Teilstrecke, Linie und Flugzeug
+const n=b?b.i-1:Math.max(0,Z.findIndex(x=>x>=.5)<0?Z.length-1:Z.findIndex(x=>x>=.5)),sg=[...el.querySelectorAll('.sg')];el.classList.add('akt');
+sg.forEach((x,k)=>{x.classList.toggle('done',k<n);let f=x.querySelector('.fuell'),z=x.querySelector('.fz');if(k!=n||!b){f?.remove();z?.remove();return}
+if(!f){x.insertAdjacentHTML('beforeend','<i class="fuell"></i>'+FL);f=x.querySelector('.fuell');z=x.querySelector('.fz')}
+const u=(b.u*100).toFixed(1);f.style.height=u+'%';z.style.top=`clamp(0px,calc(${u}% - 12px),calc(100% - 24px))`});
+el.querySelectorAll('.wpn').forEach((x,k)=>x.classList.toggle('done',k<n));
+const sk=a.i+'.'+a.dep+'.'+n;if(tab==1&&SCR!=sk&&sg[n]?.offsetHeight){SCR=sk;setTimeout(()=>{const c=$('#ckp');if(tab==1&&sg[n].isConnected)scrollBy({top:sg[n].getBoundingClientRect().top-c.offsetHeight-(n?54:16),behavior:'smooth'})},60)}
+el.querySelectorAll('.badge.t').forEach((x,k)=>{const s=k<n?'✓':mmss(Z[k]);if(x.textContent!=s)x.textContent=s;x.classList.toggle('akt',k==n)});
+const tk=num('tank')&&num('ff')?num('tank')+a.ref-num('zus')*a.i-(a.vor+Math.max(0,Date.now()-a.dep)/6e4)/60*num('ff'):null,li=x=>Math.max(0,x).toFixed(1).replace('.',S.lang=='en'?'.':',')+' l';
+const ziel=S.r[a.i],letzt=n==sg.length-1,plan=(sg[n]?.querySelector('.badge')?.textContent.match(/\d{3}/)||['---'])[0],an=new Date(Date.now()+r*1000).toTimeString().slice(0,5),km=x=>x.toFixed(1).replace('.',S.lang=='en'?'.':',')+' km';
+zeige(`<div class="cz"><span class="cn"><span>Nächster Punkt</span>: <b data-raw>${letzt?kurz(ziel.n):'WP '+(n+1)+(a.wn?.[n]?' · '+esc(a.wn[n]):'')}</b></span><span class="cs">${b?km(b.zu):''}</span></div>
+<div class="cz cg"><span>${kk===null?plan:String(kk).padStart(3,'0')}°</span><span>${mmss(Z[n]||0)}</span></div>
+<div class="cz cs"><span>${kk===null?'KK geplant':'KK ab hier'}</span><span>${b?'Restzeit':'Restzeit nach Plan, kein GPS'}</span></div>
+${b&&b.off>=1?`<div class="cw">${km(b.off)} ${b.seite} der Linie</div>`:''}${spaet?`<div class="cw">${WA}Schon gelandet? Unten Zeit notieren.</div>`:''}${WARN.map(x=>`<div class="cw">${x}</div>`).join('')}
+<div class="cz cu"><span class="cn">${letzt?`<b>${esc(ziel.fq||'')}</b>`:kurz(ziel.n)}</span><span>Ankunft <b>${an}</b>${letzt?'':`<span class="tr">${UHR}<b>${mmss(r)}</b></span>`}</span></div>${tk===null?'':`<div class="cz"><span>${TANK}ca. <b>${li(tk)}</b></span><span>bei Landung <b>${li(tk-r/3600*num('ff'))}</b></span></div>`}`)};setInterval(LIVE,1000);
 })();
 </script>
 </body></html>
