@@ -1,0 +1,30 @@
+name: Amtliche Daten holen
+# Holt Lufträume, FIS-Sektoren und Platzfrequenzen der DFS (CC BY 4.0). Neue Ausgabe alle 28 Tage.
+on:
+  push:
+    branches: [luftraum-probe]
+    paths: ['werkzeug/**','.github/**']
+  schedule:
+    - cron: '17 3 * * 1,4'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 werkzeug/amtlich.py amtlich.json
+      - name: Speichern, wenn neu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain amtlich.json)" ]; then echo "Nichts Neues"; exit 0; fi
+          git config user.name github-actions
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add amtlich.json
+          git commit -m "Amtliche DFS-Daten aktualisiert"
+          git push
+          if [ "$GITHUB_REF_NAME" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
