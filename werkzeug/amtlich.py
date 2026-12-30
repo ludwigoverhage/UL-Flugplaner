@@ -287,6 +287,47 @@ def laden(pfad, url, summe=None):
     return d
 
 
+ARTEN = {'WINDMILL': 1, 'ANTENNA': 2, 'TOWER': 2, 'POLE': 2, 'TRANSMISSION_LINE': 3, 'CABLE_CAR': 3, 'OTHER:CABLE_ABOVE_VALLEY_BOTTOM': 3}
+
+
+def hindernisse(xml):
+    """Flache Liste: Breite*1e4, Länge*1e4, Spitze ft über Meer, Höhe ft über Grund, Art (1 Windrad, 2 Mast, 3 Leitung/Seil, 0 anderes)."""
+    H, schlecht = [], 0
+    for p in xml.iter():
+        if q(p) != 'VerticalStructurePart':
+            continue
+        pos, el, ex = eins(p, 'pos').split(), eins(p, 'elevation'), eins(p, 'verticalExtent')
+        if len(pos) < 2 or not el:
+            schlecht += 1
+            continue
+        la, lo, el, ex = float(pos[0]), float(pos[1]), float(el), float(ex or 0)
+        if not (46.9 < la < 56 and 5.5 < lo < 15.6 and -100 < el < 11000 and 0 <= ex < 2500):
+            schlecht += 1
+            continue
+        art = next((x.text for x in p if q(x) == 'type'), '') or ''
+        H.append((round(la * 1e4), round(lo * 1e4), round(el), round(ex), ARTEN.get(art, 0)))
+    H.sort()
+    if len(H) < 15000 or schlecht > len(H) * .01:
+        raise SystemExit('Hindernisse unvollständig (%d, %d unbrauchbar), nichts geändert' % (len(H), schlecht))
+    print('Hindernisse', len(H), 'unbrauchbar', schlecht)
+    return [x for h in H for x in h]
+
+
+def meldepunkte(xml):
+    """VFR-Meldepunkte: Breite, Länge, Name, Platz."""
+    V = []
+    for m in xml:
+        for f in m:
+            if q(f) != 'DesignatedPoint' or not any((x.text or '').strip().startswith('VRP') for x in f.iter() if q(x) == 'note'):
+                continue
+            pos, n = eins(f, 'pos').split(), re.sub(r'\s+', ' ', eins(f, 'name') or eins(f, 'designator'))
+            t = re.match(r'(E[DT][A-Z]{2})\s+(.+)', n)
+            V.append([round(float(pos[0]), 4), round(float(pos[1]), 4), name(t[2] if t else n), t[1] if t else ''])
+    if len(V) < 100:
+        raise SystemExit('Meldepunkte unvollständig, nichts geändert')
+    return sorted(V, key=lambda x: (x[3], x[2]))
+
+
 def main():
     ordner = sys.argv[2] if len(sys.argv) > 2 else None
     meta = json.loads(laden(ordner and ordner + '/meta.json', BASIS))
@@ -308,7 +349,7 @@ def main():
                             D[i['name']] = r
         suche(am['Metadata']['datasets'])
         X = []
-        for n in ('ED Airspace StrokedBorders', 'ED Service'):
+        for n in ('ED Airspace StrokedBorders', 'ED Service', 'ED Waypoints') + (() if A else ('ED Obstacles Area 1',)):
             r = D[n]
             X.append(ET.fromstring(laden(ordner and ordner + '/' + r['filename'] + '.gz', BASIS + '%d/%s' % (am['Amdt'], r['filename']), r['checksum']['value'])))
         L, FS, DE, von, bis, fehlt = lufträume(X[0], plaetze)
@@ -318,10 +359,16 @@ def main():
         # Lieber abbrechen als eine lückenhafte Datei veröffentlichen
         if not (Z['CTR'] >= 50 and Z['C'] >= 40 and Z['D'] >= 40 and Z['R'] >= 80 and Z['RMZ'] >= 15 and Z['TMZ'] >= 30 and len(P) >= 400 and len(FS) >= 8 and set(FS) == set(FIS)) or fehlt > 12 or ARC['schlecht']:
             raise SystemExit('Daten unvollständig, nichts geändert')
-        A.append({'von': von, 'bis': bis, 'de': DE, 'L': L, 'F': [[FIS[k], FS[k]] for k in sorted(FS)], 'P': P})
+        V = meldepunkte(X[2])
+        print('Meldepunkte', len(V))
+        if not A:
+            hin = {'q': 'DFS Deutsche Flugsicherung GmbH, CC BY 4.0', 'von': von, 'bis': bis, 'H': hindernisse(X[3])}
+        A.append({'von': von, 'bis': bis, 'de': DE, 'L': L, 'F': [[FIS[k], FS[k]] for k in sorted(FS)], 'P': P, 'V': V})
     neu = json.dumps({'q': 'DFS Deutsche Flugsicherung GmbH, CC BY 4.0', 'a': A}, ensure_ascii=False, separators=(',', ':'))
     open(sys.argv[1], 'w', encoding='utf-8').write(neu)
-    print(len(neu.encode()), 'Byte')
+    h = json.dumps(hin, ensure_ascii=False, separators=(',', ':'))
+    open(os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), 'hindernis.json'), 'w', encoding='utf-8').write(h)
+    print(len(neu.encode()), len(h.encode()), 'Byte')
 
 
 main()

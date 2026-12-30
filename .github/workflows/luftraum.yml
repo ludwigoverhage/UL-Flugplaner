@@ -1,34 +1,30 @@
-name: Hindernis-Probe
+name: Amtliche Daten holen
+# Holt Lufträume, FIS-Sektoren, Platzfrequenzen, Meldepunkte und Hindernisse der DFS (CC BY 4.0). Neue Ausgabe alle 28 Tage.
 on:
+  schedule:
+    - cron: '17 3 * * 1,4'
+  workflow_dispatch:
   push:
     branches: [luftraum-probe]
     paths: ['.github/**']
 permissions:
   contents: write
+  pages: write
 jobs:
-  probe:
+  holen:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          python3 - <<'P'
-          import json,urllib.request,gzip,os
-          B='https://aip.dfs.de/datasets/rest/'
-          m=json.load(urllib.request.urlopen(B,timeout=60));os.makedirs('probe',exist_ok=True)
-          json.dump(m,open('probe/meta.json','w'))
-          def w(x):
-              for i in x:
-                  if i['type']=='group':w(i['items'])
-                  elif i['name'] in('ED Obstacles Area 1','ED Waypoints'):
-                      for r in i['releases']:
-                          if r.get('filename'):
-                              d=urllib.request.urlopen(B+'0/'+r['filename'],timeout=300).read();print(r['filename'],len(d))
-                              open('probe/'+r['filename']+'.gz','wb').write(gzip.compress(d))
-          w(m['Amdts'][0]['Metadata']['datasets'])
-          P
-          ls -la probe
-      - run: |
+      - run: python3 werkzeug/amtlich.py amtlich.json
+      - name: Speichern, wenn neu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain amtlich.json hindernis.json)" ]; then echo "Nichts Neues"; exit 0; fi
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add probe && git commit -m "Probe: Hindernisse" && git push
+          git add amtlich.json hindernis.json
+          git commit -m "Amtliche DFS-Daten aktualisiert"
+          git push
+          if [ "$GITHUB_REF_NAME" = main ]; then gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"; fi
