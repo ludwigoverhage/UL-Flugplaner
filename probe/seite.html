@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>Data Sets Germany</title>
+
+    <!-- Bootstrap core CSS -->
+    <link href="/lib/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom styles for this template -->
+    <link href="aixm51.css" rel="stylesheet">
+	
+	<script defer src="/lib/fontawesome/5.0.0/svg-with-js/js/fontawesome-all.min.js"></script>
+
+    <script>
+
+      var lang = localStorage.getItem('uiLanguage');
+
+      window.onload = function () {
+        if (lang != 'de' && lang != 'en' ) lang = 'de';	
+        setLanguage(lang);	
+        document.body.style ="visibility:visible"; // Licht an 						   
+
+        const navLinks = document.querySelectorAll('.nav-item')
+        const menuToggle = document.getElementById('navbarCollapse')
+        const bsCollapse = new bootstrap.Collapse(menuToggle, {toggle:false})
+        navLinks.forEach((l) => {
+            l.addEventListener('click', (e) => { 
+                handleNavbar(e.target.parentElement);   
+                bsCollapse.toggle() 
+              })                
+        });
+        
+            // 1. Option drücken 
+            //handleNavbar(document.querySelector("#navNow"));
+			// Stef_ 05.9.2022: Rehwald will snapshot
+			handleNavbar(document.querySelector("#navSnapshot"));
+      }
+      
+      function setLanguage(newLang) {
+        localStorage.setItem('uiLanguage',newLang);
+        if (document.body.className != newLang)
+            document.body.className = newLang;	
+      }
+
+        function fetchAmdtContent(thisAmdt,targetDiv) {
+
+            var xhttp = new XMLHttpRequest();
+            xhttp.onreadystatechange = function() {
+                if (this.readyState == 4 && this.status == 200) {
+                    // Typical action to be performed when the document is ready:
+                    var thisDiv =  document.querySelector("#"+targetDiv);
+                    //thisDiv.html("");
+                    //thisDiv.append(xhttp.responseText);				   
+                    thisDiv.innerHTML =xhttp.responseText;
+                }
+            }
+            xhttp.open("GET", "scripts/getAmdtData.php?amdt="+thisAmdt, true);
+            xhttp.send();
+        }
+
+        function handleNavbar(target){ 
+        
+            document.querySelectorAll('.nav-item').forEach((l) => {l.classList.remove('active')});	
+            target.classList.add('active');
+
+            // alle Panes aus     
+            document.querySelectorAll('.togglePane').forEach((l) => {l.classList.add('d-none')});			
+
+            switch(target.id) {   
+            case 'navNow':						
+                fetchAmdtContent(0,"divNow");
+                document.querySelector('#divNow').classList.remove('d-none');										
+                break;
+
+            case 'navNext':
+                fetchAmdtContent(1,"divNext");
+                document.querySelector('#divNext').classList.remove('d-none');     
+            break;
+
+            case 'navAfter': 
+                fetchAmdtContent(2,"divAfter");
+                document.querySelector('#divAfter').classList.remove('d-none');                     
+                break;
+
+            case 'navSnapshot':
+                fetchAmdtContent(9999,"divSnapshot");
+                document.querySelector('#divSnapshot').classList.remove('d-none');
+                break;			
+
+            case 'navChecklist':
+                // fetchAmdtContent(9999,"divSnapshot");
+                document.querySelector('#divChecklist').classList.remove('d-none');
+                break;			              
+            }	
+        };
+		
+	// When the user scrolls down 20px from the top of the document, show the button
+	window.onscroll = function() {scrollFunction()};
+
+	function scrollFunction() {
+		mybutton = document.getElementById("back-to-top");
+		if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+			mybutton.style.display = "block";
+		} else {
+			mybutton.style.display = "none";
+		}
+	};
+
+	// When the user clicks on the button, scroll to the top of the document
+	function topFunction() {
+	  document.body.scrollTop = 0; // For Safari
+	  document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+	}		
+    </script>		
+</head>
+
+<body class="de" style="visibility:hidden;">
+    <!-- header content -->
+    <header class="fixed-top bg-white">
+        <div class="row align-items-center g-0">
+            <div class="col float-start">
+				
+                <p class="topHeader">
+                    <span lang="en">Digital Data Sets</span>
+                    <span lang="de">Digitale Datensätze</span>  
+                </p>			
+
+                <p class="subHeader">
+                    <span lang="en">Aeronautical Data Germany</span>
+                    <span lang="de">Luftfahrtdaten Deutschland</span>  
+                </p>				
+<!---				
+			
+                <p class="topHeader">
+                    <span lang="en">AIP Germany</span>
+                    <span lang="de">Luftfahrthandbuch Deutschland</span>  
+                </p>
+                <p class="subHeader">
+                    <span lang="en">Data Sets</span>
+                    <span lang="de">Datensätze</span>  
+                </p>
+-->		
+            </div>
+            <div class="col float-end">
+                <img class="logoSmall" src="img/DFS_Logo.svg"/> 
+            </div>
+        </div>
+
+        <nav class="navbar navbar-expand-md navbar-dark navbar-custom">
+            <div class="container-fluid">
+               <div class="navbar-brand" >&nbsp;</div> 
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                    <ul class="navbar-nav mr-auto">
+                        <li class="nav-item" id="navNow">
+                        <a class="nav-link" href="#">NOW (24 DEC 2026)</a>
+                        </li>
+                        <li class="nav-item" id="navNext">
+                        <a class="nav-link" href="#">NEXT (21 JAN 2027)</a>
+                        </li>
+                        <li class="nav-item" id="navAfter">
+                        <a class="nav-link" href="#">AFTER (18 FEB 2027)</a>
+                        </li>
+                        <li class="nav-item" id="navSnapshot">
+                        <a class="nav-link" href="#">Snapshot</a>
+                        </li>	
+                        <li class="nav-item" id="navChecklist">
+                          <a class="nav-link" href="#">Checklist</a>
+                        </li>	                        		
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+    </header>
+
+    <!-- page content -->
+    <main role="main" class="container">
+      <div  id="divNow" class="togglePane table-responsive d-none">
+        <h2 class="mt-5">loading ...</h2>
+      </div> 
+
+      <div  id="divNext" class="togglePane table-responsive d-none">
+        <h2 class="mt-5">loading ...</h2>
+      </div>
+
+      <div  id="divAfter" class="togglePane table-responsive d-none">
+        <h2 class="mt-5">loading ...</h2>
+      </div>
+
+      <div  id="divSnapshot" class="togglePane table-responsive d-none">
+        <h2 class="mt-5">loading ...</h2>		
+      </div>   
+      <div  id="divChecklist" class="togglePane table-responsive d-none">
+        <h2 class="mt-5">
+          <span lang="de">Prüfliste</span> 
+          <span lang="en">Checklist</span>  
+        </h2>
+        <p>
+          <a href="scripts/getChecklists.php">
+            <span lang="de">Prüfliste hier herunterladen ...</span> 
+            <span lang="en">Download checklist here ...</span>           
+          </a>
+        </p>				
+      </div>
+	<div>
+		<h4 class="mt-5">
+			<span lang="de">Urheberrechte und Verwendung</span> 
+			<span lang="en">Copyrights and terms of use</span>  
+		</h4>
+		<p>
+            <span lang="de">Im Rahmen der Erbringung des AIS-Dienstes veröffentlicht die DFS Deutsche Flugsicherung GmbH digitale aeronautische Daten und Produkte auf Basis der DVO (EU) 2017/373 als Teil des Luftfahrthandbuches unter unentgeltlichem Zugang im Internet unter AIP Online. Die jeweiligen Nutzungsbedingungen der einzelnen dort zur Verfügung stehenden Datensätze obliegen dem jeweiligen Datenerzeuger.<br/><br/>
+			Die durch die DFS erzeugten aeronautischen Daten werden unter der CC-BY-4.0-Lizenz veröffentlicht. Dies bedeutet, dass die Daten umfassend (auch zu kommerziellen Zwecken) genutzt werden können, jedoch die DFS als Rechteinhaber genannt werden muss.<br/><br/>
+			Die durch die jeweiligen Flughafenbetreiber erzeugten aeronautischen Daten werden unter der CC-BY-NC-4.0-Lizenz veröffentlicht. Dies bedeutet, dass für eine kommerzielle Nutzung die einzelnen Flughafenbetreiber angefragt werden müssen.<br/><br/>
+			Die Nutzungsbedingungen der durch extern erzeugten aeronautischen Daten obliegen den jeweiligen Datenerzeugern und sind dort zu erfragen.</span> 
+            <span lang="en">In providing aeronautical information services, DFS publishes digital aeronautical data and products under Commission Implementing Regulation (EU) 2017/373. These are made available free of charge as part of the Aeronautical Information Publication (AIP) via AIP Online. The terms of use applicable to each data set available there are the responsibility of the respective data originator.<br/><br/>
+			Aeronautical data originated by DFS is published under the Creative Commons Attribution 4.0 International licence (CC BY 4.0). This means that the data may be used for a wide range of purposes, including commercial purposes, provided DFS is credited as the rights holder.<br/><br/>
+			Aeronautical data originated by the respective airport operators is published under the Creative Commons Attribution-NonCommercial 4.0 International licence (CC BY-NC 4.0). This means that the individual airport operators must be contacted regarding commercial use.<br/><br/>
+			The terms of use applicable to externally originated aeronautical data are the responsibility of the respective data originators and must be requested from them.</span>    		
+		</p>
+	</div>
+	  
+    </main>
+
+    <!-- footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footerLeft">&copy; DFS Deutsche Flugsicherung GmbH
+        </div> 
+        <div class="footerRight">
+		    <a href="documentation/rest_api_documentation.pdf" target="_blank">REST-API</a>&nbsp;&nbsp;
+          <span lang="en">
+		    <a href="documentation/Nutzungsbedingungen_EN_Website.pdf" target="_blank">License</a>&nbsp;&nbsp;
+			
+            <a href="https://www.dfs.de/:id/dbd8cfcb-64b4-4867-abb0-ba9f5c06dbf4" target="_blank">Legal Notice</a>&nbsp;&nbsp;
+<!--              <a href="https://www.dfs.de/dfs_homepage/?DAV-UUID=0656bb92-523b-4473-a963-934a8aa0a7e4" target="_blank">Disclaimer</a>&nbsp;&nbsp;
+-->
+            <a href="https://www.dfs.de/:id/827a614a-991f-4cc0-a216-7d93b2d2a266" target="_blank">Privacy Policy</a>
+          </span>
+          <span lang="de">
+		    <a href="documentation/Nutzungsbedingungen_DE_Website.pdf" target="_blank">Lizenz</a>&nbsp;&nbsp;
+			
+            <a href="https://www.dfs.de/:id/dbd8cfcb-64b4-4867-abb0-ba9f5c06dbf3" target="_blank">Impressum</a>&nbsp;&nbsp;
+<!--            <a href="https://www.dfs.de/dfs_homepage/?DAV-UUID=490c61ee-3935-473b-a29d-c89e86513e36" target="_blank">Disclaimer</a>&nbsp;&nbsp;
+-->
+            <a href="https://www.dfs.de/:id/827a614a-991f-4cc0-a216-7d93b2d2a265" target="_blank">Datenschutz</a>
+          </span>
+          &nbsp;&nbsp;
+
+          <img class="imgButton" onclick="setLanguage('de')" src="img/de.png"/>
+          &nbsp;
+          <img class="imgButton" lang="de" onclick="setLanguage('en')" src="img/en.png"/>
+
+		    </div>		  
+	    </div>
+    </footer>	
+  <a id="back-to-top" href="javascript:topFunction()" class="btn btn-light btn-md back-to-top" role="button"><i class="fas fa-chevron-up"></i></a>
+  
+    <script src="/lib/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script> 
+  </body>
+</html>
