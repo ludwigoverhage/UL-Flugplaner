@@ -12,12 +12,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          mkdir -p probe
-          curl -sSL -m 60 -D probe/kopf.txt -o probe/seite.html https://aip.dfs.de/datasets/ || true
-          curl -sSL -m 60 -D probe/kopf2.txt -H 'Origin: https://ludwigoverhage.github.io' -o probe/meta.json https://aip.dfs.de/datasets/rest/ || true
-          head -c 300000 probe/seite.html > probe/s && mv probe/s probe/seite.html
+          python3 - <<'P'
+          import json,urllib.request,gzip
+          B='https://aip.dfs.de/datasets/rest/'
+          m=json.load(urllib.request.urlopen(B,timeout=60));n=[]
+          def w(x):
+              for i in x:
+                  if i['type']=='group':w(i['items'])
+                  else:
+                      for r in i['releases']:
+                          f=r.get('filename','')
+                          if ('irspace' in i['name'] or 'ervice' in i['name']) and f:n.append(f)
+          w(m['Amdts'][0]['Metadata']['datasets']);print(n)
+          for f in n:
+              try:
+                  d=urllib.request.urlopen(B+'0/'+f,timeout=180).read();print(f,len(d))
+                  g=gzip.compress(d) if d[:2]!=b'PK' else d
+                  open('probe/'+f+('.gz' if d[:2]!=b'PK' else ''),'wb').write(g)
+              except Exception as e:print(f,e)
+          P
           ls -la probe
       - run: |
           git config user.name github-actions
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add probe && git commit -m "Probe: DFS-Metadaten" && git push
+          git add probe && git commit -m "Probe: Luftraumdateien" && git push
