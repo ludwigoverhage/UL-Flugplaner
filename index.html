@@ -1,6 +1,6 @@
 <!doctype html><html lang="de"><head><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1f5fbf"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>VFR-Flugplaner</title>
+<title>VFR-Flugplaner</title><meta name="robots" content="noindex">
 <meta name="claude:search" content="Flugplaner für Ultraleichtpiloten auf einer Seite. Man trägt Route, Flugzeug, Wind und Beladung ein und erhält Kompasskurs, Flugzeit, Spritbedarf und Abflugmasse.">
 
 <style>
@@ -54,6 +54,7 @@ details summary{padding:12px 0;font-size:15px;font-weight:500;cursor:pointer}#fu
 header>div:last-child{display:flex;align-items:center;gap:8px}#sonne{width:40px;min-height:40px;padding:0;background:none;color:var(--mute)}#sonne .ic{width:20px;height:20px;margin:0}[data-th=sonne] #sonne{background:#000;color:#fff}
 .bw{margin-top:9px;font-size:13px;color:var(--mute)}.bw b{color:var(--ink);font-weight:600}.bw .wx,.bw .wx b{color:var(--or);font-weight:600}
 .ckl span,.lri,.ln button{min-width:0;overflow-wrap:anywhere}.lri{padding:10px 0;border-top:1px solid var(--line);font-size:14px}.lri b{font-weight:600}.lri small{display:block;font-size:13px;color:var(--mute)}.lri.ro b{color:var(--rd)}.lri.am b{color:var(--or)}#ckp .lw{display:block;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border-radius:12px;text-align:left;font-size:14px;font-weight:500;line-height:1.35;background:#7a1c16;color:#fff;overflow-wrap:anywhere}#ckp .lw.am{background:#5b3c08}[data-th=sonne] #ckp .lw{background:#fff;color:#a00000;border:2px solid #a00000}
+#recht{position:fixed;inset:0;z-index:500;background:var(--bg);overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0)) 18px calc(24px + env(safe-area-inset-bottom,0))}#recht>div{max-width:560px;margin:auto}#recht h2{font-size:20px;margin-bottom:12px}#recht li{margin:9px 0}#recht ul{padding-left:20px;margin:0}.rt h3{font-size:15px;font-weight:600;margin:18px 0 4px}.rt p,.rt li{font-size:14px;overflow-wrap:anywhere}.rt ul{padding-left:20px;margin:6px 0}
 .nz{display:flex;align-items:center;gap:10px}.nz .ckl{flex:1;width:auto;min-width:0}.nz small{display:block;font-size:12px}.nz a{flex:none;font-size:13px;font-weight:500;padding:12px 0}.gut{color:var(--gr)}.acht{color:var(--or)}
 .ckl{display:flex;align-items:center;gap:12px;width:100%;background:none;text-align:left;padding:8px 0;font-size:15px;font-weight:400;border-radius:0}.ckl i{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--mute);font:700 14px/18px system-ui;text-align:center;color:#fff}.ckl[aria-pressed=true] i{background:var(--gr);border-color:var(--gr)}.ckl[aria-pressed=true] i::after{content:'✓'}.ckl[aria-pressed=true]{color:var(--mute)}
 #zt button:not(#zb){min-width:112px!important;font-size:13px;padding:8px}#plaus:empty{display:none}#plaus{margin:0 0 12px}.zs summary{padding:14px 0 4px}.zs[open]{padding-bottom:4px}.card.kl{padding:4px 16px}.pk .sb{flex:none}
@@ -404,7 +405,7 @@ if(neu&&!document.activeElement?.dataset?.w){calc();save()}}
 {const a=autowind;let l=false;autowind=async()=>{await a();if(l)return;l=true;try{await bodenwind()}finally{l=false}}}
 autowind();setInterval(()=>autowind(),6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)autowind()});
 for(const e of ['change','click'])document.addEventListener(e,()=>setTimeout(autowind,300));
-</script><p class="fuss" style="text-align:center;font-size:12px">Winddaten: Open-Meteo.com (Modellvorhersage, keine Flugwetterberatung)</p><p class="fuss" style="text-align:center;font-size:12px">Lufträume und Frequenzen: DFS Deutsche Flugsicherung GmbH, CC BY 4.0, bearbeitet, nicht amtlich</p><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><script>
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script><script>
 (()=>{
 const T=`Planung|Plan
 Flug|Flight
@@ -849,6 +850,40 @@ zeige(`<div class="cz"><span class="cn"><span>Nächster Punkt</span>: <b data-ra
 <div class="cz cs"><span>${kk===null?'KK geplant':'KK ab hier'}</span><span>${b?'Restzeit':'Restzeit nach Plan, kein GPS'}</span></div>
 ${b&&fix?lrFlug(fix.c,v,a,b.i,b.off):'<div class="cs">Ohne GPS keine Luftraumwarnung</div>'}${b&&b.off>=1?`<div class="cw">${km(b.off)} ${b.seite} der Linie</div>`:''}${spaet?`<div class="cw">${WA}Schon gelandet? Unten Zeit notieren.</div>`:''}${WARN.map(x=>`<div class="cw">${x}</div>`).join('')}
 <div class="cz cu"><span class="cn">${letzt?`<b>${esc(ziel.fq||'')}</b>`:kurz(ziel.n)}</span><span>Ankunft <b>${an}</b>${letzt?'':`<span class="tr">${UHR}<b>${mmss(r)}</b></span>`}</span></div>${tk===null?'':`<div class="cz"><span>${TANK}ca. <b>${li(tk)}</b></span><span>bei Landung <b>${li(tk-r/3600*num('ff'))}</b></span></div>`}`)};setInterval(LIVE,1000);
+})();
+</script>
+<script>
+// Rechtliches: Hinweis beim ersten Start, Impressum, Datenschutz, Nutzung und Haftung, Quellen
+(()=>{const STAND='2026-12-30';
+const X={de:{
+t:'Bevor du losfliegst',ok:'Verstanden',mehr:'Impressum und Datenschutz',
+l:['Private, <b>nicht amtliche</b> Planungshilfe. Angaben können falsch, veraltet oder unvollständig sein.','<b>Verantwortlich ist der Pilot.</b> Vor jedem Flug AIP, ICAO-Karte, NOTAM und Wetter prüfen. Nicht als einzige Navigation benutzen.','<b>Keine Warnung heißt nicht „frei“.</b>'],
+s:[['Impressum und Haftung',`<p>Ludwig Overhage<br>Kontakt: <a href="https://github.com/ludwigoverhage/UL-Flugplaner/issues" target="_blank" rel="noopener">GitHub</a></p><p>Kostenloses, privates Angebot ohne Gewähr. Bei Vorsatz und grober Fahrlässigkeit, bei Schäden an Leben, Körper oder Gesundheit und nach zwingenden Gesetzen gilt die gesetzliche Haftung. Im Übrigen ist sie ausgeschlossen, soweit das Gesetz es erlaubt.</p>`],
+['Datenschutz',`<p>Verantwortlich ist die Person im Impressum. Keine Konten, keine Werbung, keine Statistik, keine Cookies.</p>
+<p><b>Auf deinem Gerät:</b> Alle Eingaben, Log und Flugspuren bleiben im Speicher deines Browsers (§ 25 Abs. 2 Nr. 2 TDDDG). Dein Standort wird nur mit deiner Erlaubnis und nur auf dem Gerät ausgewertet. Löschen kannst du alles über die Websitedaten im Browser.</p>
+<p><b>Diese Anbieter erhalten beim Laden deine IP-Adresse und technische Zugriffsdaten:</b></p><ul><li>GitHub, Inc. (USA): App, speichert die IP-Adresse aus Sicherheitsgründen</li><li>Cloudflare, Inc. (USA): zwei Programmbausteine</li><li>Open-Meteo: Wind, dazu ungefähre Koordinaten deiner Route. Löschung laut Anbieter nach 90 Tagen</li><li>OpenStreetMap Foundation (Großbritannien) und open flightmaps/NewAyData: Kartenbilder, nur wenn du die Karte öffnest oder speicherst. Der Kartenausschnitt ist erkennbar, auch wenn er deinem Standort folgt</li></ul>
+<p>Rechtsgrundlage: berechtigtes Interesse am sicheren Betrieb mit aktuellen Daten (Art. 6 Abs. 1 Buchst. f DSGVO). Daten können in Länder außerhalb der EU gelangen. </p>
+<p><b>Deine Rechte:</b> Auskunft, Berichtigung, Löschung, Einschränkung, Datenübertragbarkeit, Widerspruch und Beschwerde bei einer Datenschutzbehörde, zum Beispiel der Landesbeauftragten in Brandenburg. Stand: 30.12.2026</p>`],
+['Quellen',`<p>Lufträume und Frequenzen: DFS Deutsche Flugsicherung GmbH, <a href="https://creativecommons.org/licenses/by/4.0/deed.de" target="_blank" rel="noopener">CC BY 4.0</a>, bearbeitet. Wind: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, CC BY 4.0. Karte: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> und open flightmaps association. Plätze: OurAirports.</p>`]]},
+en:{
+t:'Before you fly',ok:'Understood',mehr:'Legal notice and privacy',
+l:['Private, <b>unofficial</b> planning aid. Data may be wrong, outdated or incomplete.','<b>The pilot is responsible.</b> Check AIP, ICAO chart, NOTAM and weather before every flight. Do not use as your only navigation.','<b>No warning does not mean “clear”.</b>'],
+s:[['Legal notice and liability',`<p>Ludwig Overhage<br>Contact: <a href="https://github.com/ludwigoverhage/UL-Flugplaner/issues" target="_blank" rel="noopener">GitHub</a></p><p>Free, private service without guarantee. Statutory liability applies in cases of intent and gross negligence, injury to life, body or health, and under mandatory law. Otherwise it is excluded as far as the law permits.</p>`],
+['Privacy',`<p>The person in the legal notice is the controller. No accounts, no ads, no analytics, no cookies.</p>
+<p><b>On your device:</b> All entries, log and flight tracks stay in your browser storage (section 25(2) no. 2 TDDDG). Your location is used only with your permission and only on the device. Delete everything via the website data in your browser.</p>
+<p><b>These providers receive your IP address and technical access data on loading:</b></p><ul><li>GitHub, Inc. (USA): app, stores the IP address for security purposes</li><li>Cloudflare, Inc. (USA): two software libraries</li><li>Open-Meteo: wind, plus approximate coordinates of your route. Deleted after 90 days according to the provider</li><li>OpenStreetMap Foundation (UK) and open flightmaps/NewAyData: map images, only when you open or save the map. The map area can be derived, also when it follows your location</li></ul>
+<p>Legal basis: legitimate interest in secure operation with current data (Art. 6(1)(f) GDPR). Data may reach countries outside the EU. </p>
+<p><b>Your rights:</b> access, rectification, erasure, restriction, portability, objection, and complaint to a data protection authority, for example in Brandenburg, Germany. As of 30 December 2026</p>`],
+['Sources',`<p>Airspace and frequencies: DFS Deutsche Flugsicherung GmbH, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modified. Wind: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>, CC BY 4.0. Map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> and open flightmaps association. Airfields: OurAirports.</p>`]]}};
+const T=()=>X[S.lang]||X.de,teile=()=>T().s.map(([t,b])=>`<details class="zs"><summary>${t}</summary>${b}</details>`).join('');
+const c=document.createElement('div');c.className='card rt fuss';c.setAttribute('data-raw','');c.style.cssText='padding:4px 16px;color:var(--ink)';
+const fuellen=()=>{c.innerHTML=teile()};fuellen();document.querySelector('main').append(c);
+document.addEventListener('change',e=>{if(e.target.dataset?.lang)setTimeout(fuellen)});
+let ja='';try{ja=localStorage.getItem('ulrecht')||''}catch(e){}
+if(ja!=STAND){const o=document.createElement('div'),z=()=>{const t=T();o.innerHTML=`<div class="rt" data-raw><h2>${t.t}</h2><ul>${t.l.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:20px 0 8px"><button id="rok" class="blau" style="width:100%;min-height:54px;font-size:16px">${t.ok}</button></p><p><button id="rla" style="width:100%">${S.lang=='en'?'Deutsch':'English'}</button></p><details class="zs"><summary>${t.mehr}</summary>${teile()}</details></div>`};
+o.id='recht';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');z();document.body.append(o);document.body.style.overflow='hidden';for(const e of['touchstart','touchend'])o.addEventListener(e,x=>x.stopPropagation(),{passive:true});
+o.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();if(b.id=='rla'){S.lang=S.lang=='en'?'de':'en';document.documentElement.lang=S.lang;save();build();fuellen();z();return}
+if(b.id=='rok'){try{localStorage.setItem('ulrecht',STAND)}catch(x){}o.remove();document.body.style.overflow=''}})}
 })();
 </script>
 </body></html>
