@@ -50,7 +50,11 @@ details summary{padding:12px 0;font-size:15px;font-weight:500;cursor:pointer}#fu
 #eb{position:absolute;z-index:10;left:0;right:0;bottom:0;max-height:82%;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);border-radius:20px 20px 0 0;box-shadow:0 -4px 22px rgba(0,0,0,.28);padding:12px 16px 18px}#eb[hidden]{display:none}#eb .nk{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;position:sticky;top:-12px;background:var(--paper);padding:6px 0;z-index:1}#eb h2{margin:0}#eb p{font-size:13px;margin:10px 0}#eb .bl{width:100%;margin-top:6px}[data-th=sonne] #kw :is(.kp,.kn button){border:1.5px solid #000}
 .lnk{background:none;padding:6px 0;min-height:40px;font-size:13px;font-weight:400;color:var(--mute);text-align:left;width:100%}.lnk b{font-weight:500;color:var(--ink)}.lnk u{color:var(--blue);text-decoration:none}.lnk.fe{color:var(--or)}
 .zl{display:grid;grid-template-columns:1fr minmax(0,190px);align-items:center;gap:12px;font-size:15px;color:var(--ink);padding:5px 0}.zl select{margin:0;min-height:42px}.fz1{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}h2+.fz1{border-top:0}.fz1>div{flex:1;min-width:0;overflow-wrap:anywhere}.fz1>button{flex:none;width:44px;padding:0;background:none;color:var(--mute)}.fz1 .ic{margin:0;width:20px;height:20px}
-@media(min-width:660px){nav{position:static;border:0;border-radius:16px;margin-bottom:12px}main{padding-bottom:20px}#zt.an{bottom:0}#kw{position:relative;height:calc(100vh - 110px);bottom:auto;border-radius:16px}}
+@media(min-width:660px){nav{position:static;border:0;border-radius:16px;margin-bottom:12px}main{padding-bottom:20px}#zt.an{bottom:0}#kw{position:relative;height:calc(100vh - 92px);height:calc(100dvh - 92px);bottom:auto;border-radius:16px}.t3 main{max-width:none;padding-top:10px}nav{max-width:620px;margin-left:auto;margin-right:auto}}
+/* Quer und auf großen Tablets: Anzeige links, Route und Zeitknopf rechts */
+@media(min-width:900px),(min-width:560px) and (max-height:480px){main:has(.tab.on #ckp.an){max-width:1040px}.card:has(>#ckp.an){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;gap:0 14px;align-items:start}#ckp.an{grid-column:1;grid-row:1/3;max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);overflow-y:auto}.card:has(>#ckp.an)>#plan{grid-column:2;grid-row:1}.card:has(>#ckp.an)>#zt{grid-column:2;grid-row:2}}
+@media(min-width:560px) and (max-width:659px) and (max-height:480px){#ckp.an{max-height:calc(100dvh - 72px)}}
+@media(min-width:560px) and (max-height:480px){body:has(.tab.on #ckp.an) header{display:none}main:has(.tab.on #ckp.an){padding-top:8px}#ckp.an{padding:10px 16px}.cg{font-size:36px}.cu{margin-top:6px;padding-top:6px}}
 @media print{nav,button{display:none}}
 .rp,h2+.rp{--d:26px;position:relative;border:0;padding:9px 0 9px 26px}.rp.pk{--d:50%}.rp::before{content:'';position:absolute;left:5px;top:0;bottom:0;width:2px;background:var(--blue);opacity:.35}.rp::after{content:'';box-sizing:border-box;position:absolute;left:0;top:calc(var(--d) - 6px);width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);background:var(--paper)}
 .rp.erst::before{top:var(--d)}.rp.letzt::before{bottom:auto;height:var(--d)}.rp.letzt::after{background:var(--blue)}.rp.ra::before{top:-24px;bottom:auto;height:calc(var(--d) + 24px);background:repeating-linear-gradient(var(--blue) 0 4px,transparent 4px 8px)}.rp.ra::after{border-style:dashed}
@@ -998,10 +1002,10 @@ document.addEventListener('change',e=>{if(e.target.dataset.lang)setTimeout(fill)
 </script>
 <script>
 // Fortschritt im aktiven Abschnitt: Countdown, GPS-Punkt, Kurs ab Position
-(()=>{let steht=null,w=null,fix=null,zuletzt=0,St={k:'',i:1},probe=null;
+(()=>{let steht=null,w=null,fix=null,zuletzt=0,St={k:'',i:1},probe=null,gut=null;
 // Einzelne GPS-Ausreißer verwerfen: zu ungenau oder ein Sprung, den kein UL schafft. Bleibt die neue Position 4 s stimmig, gilt sie.
-const gKm=(a,c)=>Math.hypot(a.latitude-c.latitude,(a.longitude-c.longitude)*Math.cos(c.latitude*R))*111.2,passt=(a,c)=>gKm(a.c,c)<1+(Date.now()-a.t)/3.6e6*450;
-const annehmen=c=>{if(c.accuracy>2000)return;const n={c,t:Date.now()};if(fix&&Date.now()-fix.t<3e4&&!passt(fix,c)){if(!probe||!passt(probe,c)){probe={...n,t0:n.t};return}if(n.t-probe.t0<4000){probe={...n,t0:probe.t0};return}}probe=null;fix=n};
+const gKm=(a,c)=>Math.hypot(a.latitude-c.latitude,(a.longitude-c.longitude)*Math.cos(c.latitude*R))*111.2,passt=(a,c)=>gKm(a.c,c)<.6+(Date.now()-a.t)/3.6e6*270;
+const annehmen=c=>{if(c.accuracy>2000)return;const n={c,t:Date.now()};const ab0=!gut&&ACT&&pos(ACT.p[0]),fern=gut?Date.now()-gut.t<6e5&&!passt(gut,c):ab0&&gKm({latitude:ab0[0]/R,longitude:ab0[1]/R},c)>25+Math.max(0,Date.now()-ACT.dep)/3.6e6*270;if(fern){if(!probe||!passt(probe,c)){probe={...n,t0:n.t};return}if(n.t-probe.t0<4000){probe={...n,t0:probe.t0};return}}probe=null;fix=gut=n};
 const stop=()=>{if(w!==null){navigator.geolocation.clearWatch(w);w=null;fix=null}};
 const mmss=x=>{x=Math.round(x);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
 // Kompasskurs von a nach b mit Wind. Eigengeschwindigkeit aus GPS und Wind, falls plausibel, sonst wie geplant
@@ -1045,7 +1049,7 @@ sg.forEach((x,k)=>{x.classList.toggle('done',k<n);let f=x.querySelector('.fuell'
 if(!f){x.insertAdjacentHTML('beforeend','<i class="fuell"></i>'+FL);f=x.querySelector('.fuell');z=x.querySelector('.fz')}
 const u=(b.u*100).toFixed(1);f.style.height=u+'%';z.style.top=`clamp(0px,calc(${u}% - 12px),calc(100% - 24px))`});
 el.querySelectorAll('.wpn').forEach((x,k)=>x.classList.toggle('done',k<n));
-const sk=a.i+'.'+a.dep+'.'+n;if(tab==1&&SCR!=sk&&sg[n]?.offsetHeight){SCR=sk;setTimeout(()=>{const c=$('#ckp');if(tab==1&&sg[n].isConnected)scrollBy({top:sg[n].getBoundingClientRect().top-c.offsetHeight-(n?54:16),behavior:'smooth'})},60)}
+const sk=a.i+'.'+a.dep+'.'+n;if(tab==1&&SCR!=sk&&sg[n]?.offsetHeight){SCR=sk;setTimeout(()=>{const c=$('#ckp');if(tab==1&&sg[n].isConnected)scrollBy({top:sg[n].getBoundingClientRect().top-(c.offsetWidth<c.parentNode.offsetWidth*.7?0:c.offsetHeight)-(n?54:16),behavior:'smooth'})},60)}
 el.querySelectorAll('.badge.t').forEach((x,k)=>{const s=k<n?'✓':mmss(Z[k]);if(x.textContent!=s)x.textContent=s;x.classList.toggle('akt',k==n)});
 const tk=num('tank')&&num('ff')?num('tank')+a.ref-num('zus')*a.i-(a.vor+Math.max(0,Date.now()-a.dep)/6e4)/60*num('ff'):null,li=x=>Math.max(0,x).toFixed(1).replace('.',S.lang=='en'?'.':',')+' l';
 TKJ=tk===null?null:{t:Date.now(),l:tk};{const z=$('#dirz');if(z)z.hidden=!S.dir||!!S.dir.leer}const ziel=S.r[a.i],letzt=n==sg.length-1,plan=(sg[n]?.querySelector('.badge')?.textContent.match(/\d{3}/)||['---'])[0],an=hz(Date.now()+r*1000),km=x=>x.toFixed(1).replace('.',S.lang=='en'?'.':',')+' km';
