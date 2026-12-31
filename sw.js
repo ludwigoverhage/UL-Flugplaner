@@ -1,4 +1,4 @@
-const C='ulplan-84',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','amtlich.json','hindernis.json','https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'];
+const C='ulplan-85',F=['./','index.html','manifest.json','icon-192.png','icon-512.png','amtlich.json','hindernis.json','https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(F)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='karte').map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 // Nur App-Dateien und Bibliotheken. Karten und Wind laufen direkt. Bei schwachem Netz nach 4 s aus dem Speicher.
